@@ -199,7 +199,7 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
         {notice && <NoticeBanner>{notice}</NoticeBanner>}
 
         <Card>
-          <h2 className="text-[15px] font-semibold">Status</h2>
+          <h2 className="dg-card-title">Status</h2>
           {!status ? (
  <p className="mt-2 text-[13.5px] text-ink-3">Checking…</p>
           ) : status.signedIn ? (
@@ -235,7 +235,7 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
                 </Button>
               </div>
               {!status.callbackRegistered && (
-                <p className="mt-4 border-l-2 border-[#fcd34d] bg-[#fffbeb] px-3.5 py-2.5 text-[12px] leading-relaxed text-[#92400e] dark:bg-[#2a1f0a] dark:text-[#fcd34d]">
+                <p className="dg-callout-warn mt-4">
                   Sign-in cannot complete on this install because the callback link is not registered. Reinstalling
                   usually fixes it. Until it does, the rest of the application stays locked.
                 </p>
@@ -246,10 +246,10 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
 
         {local && (
           <Card>
-            <h2 className="text-[15px] font-semibold">Use offline — no Google, no network</h2>
+            <h2 className="dg-card-title">Use offline — no Google, no network</h2>
             <p className="mt-1 text-[13px] leading-relaxed text-ink-3">{local.note}</p>
             {!local.available ? (
-              <p className="mt-3 border-l-2 border-amber-500 bg-amber-50 px-3.5 py-2.5 text-[12.5px] text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
+              <p className="dg-callout-warn mt-3">
                 This system has no OS-backed secure storage. The app will not store a passphrase verifier in plaintext,
                 so offline unlock is unavailable here.
               </p>
@@ -316,17 +316,17 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
 
         {status && (
           <Card>
-            <h2 className="text-[15px] font-semibold">Setup readiness</h2>
+            <h2 className="dg-card-title">Setup readiness</h2>
             <ul className="mt-3 divide-y divide-line text-[13px]">
               <li className="flex items-center justify-between gap-3 py-2.5">
                 <span>Account sign-in configured</span>
-                <span className={status.configured ? "text-brand" : "text-red-700 dark:text-red-400"}>
+                <span className={status.configured ? "text-brand" : "text-danger"}>
                   {status.configured ? "ready" : "missing"}
                 </span>
               </li>
               <li className="flex items-center justify-between gap-3 py-2.5">
                 <span>OAuth callback registered (nalorelauth://)</span>
-                <span className={status.callbackRegistered ? "text-brand" : "text-amber-700 dark:text-amber-400"}>
+                <span className={status.callbackRegistered ? "text-brand" : "text-warn"}>
                   {status.callbackRegistered ? "ready" : "not registered"}
                 </span>
               </li>
@@ -355,8 +355,8 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
 
         {status?.configured && !status.signedIn && (
           <Card>
-            <h2 className="text-[15px] font-semibold">What signing in does and does not do</h2>
-            <ul className="mt-3 space-y-2 text-[13.5px] leading-relaxed text-[#44403c] dark:text-[#d6d3cd]">
+            <h2 className="dg-card-title">What signing in does and does not do</h2>
+            <ul className="mt-3 space-y-2 text-[13.5px] leading-relaxed text-ink-2">
               <li>It records which Google account is linked to this install.</li>
               <li>
                 It does <strong>not</strong> upload your analyses, reports or incident records. They stay on this
@@ -370,7 +370,7 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
         {status && (
           <Card>
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-[15px] font-semibold">Account sign-in configuration</h2>
+              <h2 className="dg-card-title">Account sign-in configuration</h2>
               {status.configured && editing && (
                 <Button variant="ghost" loading={busy} onClick={clearConfig}>
                   Reset to default

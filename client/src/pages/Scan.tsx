@@ -128,13 +128,13 @@ export function Scan() {
 
         {/* --- Engine status ---------------------------------------------- */}
         <Card>
-          <h2 className="text-[15px] font-semibold">What is protecting this computer</h2>
+          <h2 className="dg-card-title">What is protecting this computer</h2>
 
           {!engine ? (
             <Spinner label="Checking your antivirus" />
           ) : (
             <>
-              <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border border-[#e7e5e0] px-4 py-3.5 dark:border-[#2a2926]">
+              <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border border-line px-4 py-3.5">
                 <div>
                   <div className="text-[13.5px] font-medium">{engine.name}</div>
  <div className="mt-0.5 text-[12.5px] text-ink-4">
@@ -149,8 +149,8 @@ export function Scan() {
                   </div>
                 </div>
                 <span
-                  className={`px-2 py-[3px] text-[10px] font-bold uppercase tracking-wider ${
-                    engine.available ? "bg-[#ecfdf5] text-[#065f46]" : "bg-[#fef2f2] text-[#991b1b]"
+                  className={`dg-badge ${
+                    engine.available ? "dg-badge-success" : "dg-badge-danger"
                   }`}
                 >
                   {engine.available ? "Active" : "Unavailable"}
@@ -158,9 +158,7 @@ export function Scan() {
               </div>
 
               {!engine.available && engine.reason && (
-                <p className="mt-3 border-l-2 border-[#fcd34d] bg-[#fffbeb] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#92400e] dark:bg-[#2a1f0a] dark:text-[#fcd34d]">
-                  {engine.reason}
-                </p>
+                <p className="dg-callout-warn mt-3">{engine.reason}</p>
               )}
             </>
           )}
@@ -175,21 +173,21 @@ export function Scan() {
         {/* --- Real-time: the refusal ------------------------------------ */}
         {engine && (
           <Card>
-            <h2 className="text-[15px] font-semibold">Real-time protection</h2>
-            <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border border-[#e7e5e0] px-4 py-3.5 dark:border-[#2a2926]">
+            <h2 className="dg-card-title">Real-time protection</h2>
+            <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border border-line px-4 py-3.5">
               <div className="min-w-0">
                 <div className="text-[13.5px] font-medium">Not provided by Digital Guardian</div>
  <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-4">
                   {engine.realTimeScanningReason}
                 </p>
               </div>
- <span className="shrink-0 bg-[#f5f5f4] px-2 py-[3px] text-[10px] font-bold uppercase tracking-wider text-ink-3 dark:bg-[#2a2926]">
+ <span className="dg-badge dg-badge-neutral shrink-0">
                 Unavailable
               </span>
             </div>
 
             {engine.realTimeProtection === true && (
-              <p className="mt-3 text-[12.5px] leading-relaxed text-[#065f46]">
+              <p className="mt-3 text-[12.5px] leading-relaxed text-brand-tint-ink">
                 Good news: {engine.name} already has real-time protection running, and it covers everything on this
                 machine. That is the coverage people expect this switch to give.
               </p>
@@ -199,7 +197,7 @@ export function Scan() {
 
         {/* --- Scan a file ------------------------------------------------ */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Scan a file</h2>
+          <h2 className="dg-card-title">Scan a file</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Pick any file. If something is detected, you will be offered the chance to move it to quarantine.
           </p>
@@ -213,25 +211,37 @@ export function Scan() {
           )}
 
           {result && (
-            <div className="mt-4 border border-[#e7e5e0] px-4 py-3.5 dark:border-[#2a2926]">
-              <div className="text-[13.5px] font-medium">
-                {result.verdict === "clean"
-                  ? "Nothing found"
-                  : result.verdict === "detected"
-                    ? "Threats detected"
-                    : result.verdict === "unavailable"
-                      ? "Could not scan"
-                      : "Scan did not complete"}
+            <div className="mt-4 border border-line px-4 py-3.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`dg-badge ${
+                    result.verdict === "clean"
+                      ? "dg-badge-success"
+                      : result.verdict === "detected"
+                        ? "dg-badge-danger"
+                        : result.verdict === "unavailable"
+                          ? "dg-badge-warn"
+                          : "dg-badge-neutral"
+                  }`}
+                >
+                  {result.verdict === "clean"
+                    ? "Nothing found"
+                    : result.verdict === "detected"
+                      ? "Threats detected"
+                      : result.verdict === "unavailable"
+                        ? "Could not scan"
+                        : "Scan did not complete"}
+                </span>
+                <span className="text-[11.5px] tabular-nums text-ink-4">
+                  {result.engine} · {result.durationMs.toLocaleString()} ms
+                </span>
               </div>
- <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
+              <p className="mt-2 text-[12.5px] leading-relaxed text-ink-3">
                 {result.message}
-              </p>
- <p className="mt-1 text-[11.5px] text-ink-4">
-                {result.engine} · {result.durationMs.toLocaleString()} ms
               </p>
 
               {result.threats.length > 0 && (
-                <ul className="mt-3 space-y-1.5 border-t border-[#eeece7] pt-3 dark:border-[#2a2926]">
+                <ul className="mt-3 space-y-1.5 border-t border-line pt-3">
                   {result.threats.map((threat) => (
                     <li key={threat.path + threat.name} className="text-[12.5px]">
                       <span className="font-medium">{threat.name}</span>
@@ -248,14 +258,14 @@ export function Scan() {
 
         {/* --- Scheduled scans -------------------------------------------- */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Scheduled scans</h2>
+          <h2 className="dg-card-title">Scheduled scans</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Runs automatically in the background. It keeps working with this window closed.
           </p>
 
           {schedule && (
             <>
-              <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border border-[#e7e5e0] px-4 py-3.5 dark:border-[#2a2926]">
+              <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border border-line px-4 py-3.5">
                 <div className="min-w-0">
                   <div className="text-[13.5px] font-medium">
                     {schedule.enabled ? "Scheduled" : "Not scheduled"}
@@ -308,20 +318,23 @@ export function Scan() {
 
         {/* --- Quarantine ------------------------------------------------- */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Quarantine</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+          <h2 className="dg-card-title">Quarantine</h2>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Files moved here are renamed so nothing will run them. They stay on disk until you delete them.
           </p>
 
           {quarantine.length === 0 ? (
             <p className="dg-hint mt-3">Nothing is quarantined.</p>
           ) : (
-            <ul className="mt-4 divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+            <ul className="mt-4 divide-y divide-line">
               {quarantine.map((item) => (
-                <li key={item.name} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <li
+                  key={item.name}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3 transition-colors hover:bg-sunk/60"
+                >
                   <div className="min-w-0">
                     <div className="break-all font-mono text-[12px]">{item.name}</div>
- <div className="text-[11.5px] text-ink-4">
+                    <div className="text-[11.5px] tabular-nums text-ink-4">
                       {(item.size / 1024).toFixed(1)} KB · {new Date(item.quarantinedAt).toLocaleString()}
                     </div>
                   </div>
@@ -360,7 +373,7 @@ export function Scan() {
 
         {/* --- Shredder ---------------------------------------------------- */}
         <Card>
-          <h2 className="text-[15px] font-semibold">File shredder</h2>
+          <h2 className="dg-card-title">File shredder</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Overwrites a file several times, then deletes it.
           </p>

@@ -37,12 +37,12 @@ export function Detect() {
         description="Assess a link or a message that looks wrong. Local checks always run; external services only run if you allow them."
       />
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,360px)_1fr]">
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,360px)_1fr]">
         <div className="space-y-5">
           <Card>
             <form onSubmit={submit} className="space-y-5">
               <div role="radiogroup" aria-label="What do you want to check?">
-                <div className="flex gap-px bg-[#e7e5e0] dark:bg-[#2a2926]">
+                <div className="dg-segmented">
                   {(["url", "message"] as const).map((m) => (
                     <button
                       key={m}
@@ -53,11 +53,7 @@ export function Detect() {
                         setMode(m);
                         reset();
                       }}
-                      className={`flex-1 border px-3 py-2 text-[13px] font-medium transition-colors ${
-                        mode === m
-                          ? "border-brand-fill bg-brand-fill text-white"
- : "border-[#e7e5e0] bg-white text-ink-3 hover:bg-[#f5f5f4] dark:border-[#2a2926] dark:bg-[#1c1b19]"
-                      }`}
+                      className="dg-segment"
                     >
                       {m === "url" ? "A link" : "A message"}
                     </button>
@@ -146,16 +142,16 @@ export function ConsentToggle({
   hint: string;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-2.5 border border-[#e7e5e0] p-3 text-[13px] dark:border-[#35332f]">
+    <label className="flex cursor-pointer items-start gap-2.5 border border-line bg-surface p-3 text-[13px] transition-colors hover:bg-sunk/60 focus-within:border-brand">
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5"
+        className="mt-0.5 h-4 w-4 shrink-0"
       />
-      <span>
+      <span className="min-w-0">
         <span className="font-medium">{label}</span>
- <span className="mt-0.5 block text-[11.5px] leading-relaxed text-ink-4">
+        <span className="mt-0.5 block text-[11.5px] leading-relaxed text-ink-4">
           {hint}
         </span>
       </span>

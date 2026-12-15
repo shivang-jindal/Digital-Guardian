@@ -199,7 +199,7 @@ export function Activity() {
         )}
 
         <Card>
-          <h2 className="text-[15px] font-semibold">What is not here</h2>
+          <h2 className="dg-card-title">What is not here</h2>
           <ul className="mt-3 space-y-1.5 text-[12.5px] leading-relaxed text-ink-4">
             <li>— The text, URL or file that any analysis looked at.</li>
             <li>— Any stored secret, key or code.</li>

@@ -50,7 +50,7 @@ export function Verify() {
       {searchAvailable === false && (
         <div className="mb-6">
           <ScopeNotice>
-            <span className="font-semibold text-[#44403c] dark:text-[#d6d3cd]">
+            <span className="font-semibold text-ink-2">
               No search provider is configured.
             </span>{" "}
             Without one, Digital Guardian cannot retrieve outside sources, so claims will be reported as having no external
@@ -60,11 +60,11 @@ export function Verify() {
         </div>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,360px)_1fr]">
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,360px)_1fr]">
         <div className="space-y-5">
           <Card>
             <form onSubmit={submit} className="space-y-5">
-              <div className="flex gap-2 border-b border-line pb-4" role="group" aria-label="Verification input type">
+              <div className="dg-segmented" role="group" aria-label="Verification input type">
                 {([
                   ["claim", "A claim"],
                   ["article", "An article URL"],
@@ -72,9 +72,7 @@ export function Verify() {
                   <button
                     key={value}
                     type="button"
-                    className={`border px-3 py-2 text-[12.5px] ${
-                      mode === value ? "border-ink bg-ink text-white" : "border-line text-ink-3"
-                    }`}
+                    className="dg-segment text-[12.5px]"
                     aria-pressed={mode === value}
                     onClick={() => {
                       setMode(value);

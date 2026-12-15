@@ -185,7 +185,7 @@ export function PasswordGenerator() {
 
         {result && (
           <Card>
-            <div className="border-l-4 border-emerald-600 bg-emerald-50 px-4 py-3.5 dark:bg-emerald-950/50">
+            <div className="border-l-2 border-brand bg-brand-tint px-4 py-3.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <code className="break-all font-mono text-[15px] font-semibold text-ink">{result.value}</code>
                 <Button variant="secondary" onClick={copy}>

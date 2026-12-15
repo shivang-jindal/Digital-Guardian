@@ -98,8 +98,8 @@ export function PhotoScrubber() {
 
         {result && (
           <Card>
-            <div className="border-l-4 border-emerald-600 bg-emerald-50 px-4 py-3.5 dark:bg-emerald-950/50">
-              <h2 className="text-[15px] font-semibold text-ink">Scrubbed photo ready</h2>
+            <div className="border-l-2 border-brand bg-brand-tint px-4 py-3.5">
+              <h2 className="dg-card-title">Scrubbed photo ready</h2>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                 {result.originalSizeBytes} bytes → {result.scrubbedSizeBytes} bytes.
               </p>

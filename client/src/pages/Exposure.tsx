@@ -20,13 +20,13 @@ import type { ExposureReport, Listener } from "@nalorel/shared";
 const ATTENTION_STYLE: Record<Listener["attention"], { label: string; chip: string }> = {
   attention: {
     label: "Review now",
-    chip: "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300",
+    chip: "dg-badge-danger",
   },
   review: {
     label: "Worth a look",
-    chip: "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300",
+    chip: "dg-badge-warn",
   },
-  none: { label: "Local only", chip: "border-rule text-ink-4" },
+  none: { label: "Local only", chip: "dg-badge-neutral" },
 };
 
 const SCOPE_LABEL: Record<Listener["scope"], string> = {
@@ -93,8 +93,8 @@ export function Exposure() {
 
         {report && !report.available && (
           <Card>
-            <div className="border-l-4 border-amber-500 px-4 py-3.5">
-              <h2 className="text-[15px] font-semibold text-ink">The check could not be performed</h2>
+            <div className="border-l-2 border-warn bg-warn-tint px-4 py-3.5">
+              <h2 className="dg-card-title">The check could not be performed</h2>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                 {report.reason ??
                   "The system tool that lists open ports did not return anything readable."}
@@ -132,7 +132,7 @@ export function Exposure() {
                 <Stat
                   value={report.counts.external}
                   label="reachable from other machines"
-                  tone={report.counts.external > 0 ? "text-amber-700 dark:text-amber-400" : undefined}
+                  tone={report.counts.external > 0 ? "text-warn" : undefined}
                 />
                 <Stat value={report.counts.loopback} label="this computer only" />
                 <Stat value={report.counts.unknownProcess} label="owner not identified" />
@@ -147,7 +147,7 @@ export function Exposure() {
             </Card>
 
             <Card>
-              <h2 className="text-[15px] font-semibold">Listening ({report.listeners.length})</h2>
+              <h2 className="dg-card-title">Listening ({report.listeners.length})</h2>
               {report.listeners.length === 0 ? (
                 <p className="mt-2 text-[13px] text-ink-3">
                   The tool returned no listeners at all, which is unusual.
@@ -168,7 +168,7 @@ export function Exposure() {
                       {report.listeners.map((listener) => (
                         <tr
                           key={`${listener.protocol}-${listener.address}-${listener.port}-${listener.processId ?? "x"}`}
-                          className="border-b border-line align-top last:border-0"
+                          className="border-b border-line align-top last:border-0 hover:bg-sunk/60"
                         >
                           <td className="py-2.5 pr-3 font-mono text-[13px] tabular-nums text-ink">
                             <span className="mr-1.5 text-[10.5px] uppercase text-ink-4">
@@ -196,7 +196,7 @@ export function Exposure() {
                           </td>
                           <td className="py-2.5">
                             <span
-                              className={`inline-block border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${ATTENTION_STYLE[listener.attention].chip}`}
+                              className={`dg-badge ${ATTENTION_STYLE[listener.attention].chip}`}
                             >
                               {ATTENTION_STYLE[listener.attention].label}
                             </span>
@@ -210,7 +210,7 @@ export function Exposure() {
             </Card>
 
             <Card>
-              <h2 className="text-[15px] font-semibold">What this result means</h2>
+              <h2 className="dg-card-title">What this result means</h2>
               <ul className="mt-3 space-y-2">
                 {report.limitations.map((line) => (
                   <li key={line} className="flex gap-2.5 text-[12.5px] leading-relaxed text-ink-3">

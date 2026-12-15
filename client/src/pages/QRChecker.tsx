@@ -122,15 +122,15 @@ export function QRChecker() {
         {result && (
           <Card>
             <div
-              className={`border-l-4 px-4 py-3.5 ${
+              className={`border-l-2 px-4 py-3.5 ${
                 result.verdict === "danger"
-                  ? "border-red-600 bg-red-50 dark:bg-red-950/50"
+                  ? "border-danger bg-danger-tint"
                   : result.verdict === "caution"
-                    ? "border-amber-500 bg-amber-50 dark:bg-amber-950/50"
-                    : "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50"
+                    ? "border-warn bg-warn-tint"
+                    : "border-brand bg-brand-tint"
               }`}
             >
-              <h2 className="text-[15px] font-semibold capitalize text-ink">
+              <h2 className="dg-card-title capitalize">
                 {result.verdict === "safe" ? "No issues detected" : result.verdict}
               </h2>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">

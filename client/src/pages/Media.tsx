@@ -145,7 +145,7 @@ export function Media() {
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <h2 className="break-words text-[15px] font-semibold text-ink">{inspection.filename}</h2>
+                  <h2 className="dg-card-title break-words">{inspection.filename}</h2>
                   <p className="mt-1 text-[12.5px] text-ink-4">
                     {formatBytes(inspection.sizeBytes)} · inspected{" "}
                     {new Date(inspection.inspectedAt).toLocaleString()}
@@ -154,9 +154,9 @@ export function Media() {
                 <span
                   className={`shrink-0 border px-2.5 py-1 text-[11.5px] font-semibold uppercase tracking-wide ${
                     inspection.executable
-                      ? "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300"
+                      ? "dg-badge-danger"
                       : inspection.typeMismatch
-                        ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                        ? "dg-badge-warn"
                         : "border-rule text-ink-3"
                   }`}
                 >
@@ -193,7 +193,7 @@ export function Media() {
             </Card>
 
             <Card>
-              <h2 className="text-[15px] font-semibold">
+              <h2 className="dg-card-title">
                 Findings ({inspection.findings.length})
               </h2>
               <ul className="mt-4 space-y-3">
@@ -205,7 +205,7 @@ export function Media() {
 
             {inspection.metadata.length > 0 ? (
               <Card>
-                <h2 className="text-[15px] font-semibold">
+                <h2 className="dg-card-title">
                   What the file carries ({inspection.metadata.length})
                 </h2>
                 {privateCount > 0 && (
@@ -219,7 +219,7 @@ export function Media() {
               </Card>
             ) : (
               <Card>
-                <h2 className="text-[15px] font-semibold">What the file carries</h2>
+                <h2 className="dg-card-title">What the file carries</h2>
                 <p className="mt-2 text-[13px] leading-relaxed text-ink-3">
                   Nothing readable was found. That is common - most messaging apps strip metadata on
                   upload, and plenty of tools never write it in the first place. It does not mean the
@@ -229,7 +229,7 @@ export function Media() {
             )}
 
             <Card>
-              <h2 className="text-[15px] font-semibold">What this check cannot tell you</h2>
+              <h2 className="dg-card-title">What this check cannot tell you</h2>
               <ul className="mt-3 space-y-2">
                 {inspection.limitations.map((line) => (
                   <li key={line} className="flex gap-2.5 text-[12.5px] leading-relaxed text-ink-3">

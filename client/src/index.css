@@ -71,6 +71,23 @@
   --brand-tint: 240 253 244; /* green-50 */
   --brand-tint-ink: 22 101 52; /* green-800, legible on the tint */
   --brand-tint-line: 187 247 208; /* green-200 */
+
+  /*
+   * Outcome colours. Deliberately separate from the accent: green is the
+   * product's identity here, so it cannot also mean "this check passed" without
+   * the two readings blurring. Each tint is paired with ink that clears 4.5:1
+   * on it, and the dark half is the same hue re-lit rather than inverted.
+   */
+  --danger: 185 28 28; /* red-700 */
+  --danger-fill: 185 28 28;
+  --danger-tint: 254 242 242; /* red-50 */
+  --danger-tint-ink: 153 27 27; /* red-800 */
+  --danger-tint-line: 254 202 202; /* red-200 */
+
+  --warn: 180 83 9; /* amber-700 */
+  --warn-tint: 255 251 235; /* amber-50 */
+  --warn-tint-ink: 146 64 14; /* amber-800 */
+  --warn-tint-line: 253 230 138; /* amber-200 */
 }
 
 .dark {
@@ -99,6 +116,17 @@
   --brand-tint: 10 40 22;
   --brand-tint-ink: 134 239 172; /* green-300 */
   --brand-tint-line: 22 78 40;
+
+  --danger: 248 113 113; /* red-400: 6.0:1 on the near-black canvas */
+  --danger-fill: 185 28 28;
+  --danger-tint: 42 15 15;
+  --danger-tint-ink: 252 165 165; /* red-300 */
+  --danger-tint-line: 74 26 26;
+
+  --warn: 251 191 36; /* amber-400 */
+  --warn-tint: 42 31 10;
+  --warn-tint-ink: 252 211 77; /* amber-300 */
+  --warn-tint-line: 69 49 15;
 }
 
 @layer base {
@@ -124,6 +152,16 @@
   body {
     @apply bg-page text-ink antialiased;
     -webkit-font-smoothing: antialiased;
+  }
+
+  /*
+   * Native checkboxes and radios are the one control the component layer does
+   * not replace, so they get the accent explicitly instead of rendering in the
+   * operating system's blue next to a green interface.
+   */
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: rgb(var(--brand-fill));
   }
 
   /*
@@ -165,7 +203,9 @@
   .dg-input {
     @apply w-full border border-rule bg-surface px-3 py-2 text-sm text-ink
            transition-colors placeholder:text-ink-4
-           focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand;
+           focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand
+           disabled:cursor-not-allowed disabled:border-line disabled:bg-sunk
+           disabled:text-ink-4;
   }
 
   .dg-label {
@@ -199,5 +239,66 @@
    */
   .dg-well {
     @apply border border-line bg-sunk px-3.5 py-3 text-[13px] leading-relaxed;
+  }
+
+  /*
+   * Badges. One shape, four meanings. The tone classes carry the colour pair so
+   * a page never has to spell out a light/dark combination inline - which is
+   * exactly how the old pale-mint chips ended up glaring on the dark canvas.
+   */
+  .dg-badge {
+    @apply inline-flex items-center gap-1 border px-1.5 py-[1px] text-[10px]
+           font-bold uppercase tracking-wider;
+  }
+
+  .dg-badge-success {
+    @apply border-brand-tint-line bg-brand-tint text-brand-tint-ink;
+  }
+
+  .dg-badge-danger {
+    @apply border-danger-tint-line bg-danger-tint text-danger-tint-ink;
+  }
+
+  .dg-badge-warn {
+    @apply border-warn-tint-line bg-warn-tint text-warn-tint-ink;
+  }
+
+  .dg-badge-neutral {
+    @apply border-line bg-sunk text-ink-3;
+  }
+
+  /*
+   * Callout: a coloured left rule against a tinted ground. Used for the
+   * "here is what this cannot promise" notes that recur across the product.
+   */
+  .dg-callout-warn {
+    @apply border-l-2 border-warn bg-warn-tint px-3.5 py-2.5 text-[12.5px]
+           leading-relaxed text-warn-tint-ink;
+  }
+
+  /*
+   * Segmented control. The track is the hairline colour showing through 1px
+   * gaps, so the segments read as one control instead of a row of buttons.
+   * Both aria-pressed (toggle buttons) and aria-checked (radio group) are
+   * honoured, because the pages use both patterns for the same visual shape.
+   */
+  .dg-segmented {
+    @apply flex gap-px border border-line bg-line;
+  }
+
+  .dg-segment {
+    @apply flex-1 border border-transparent bg-surface px-3 py-2 text-[13px]
+           font-medium text-ink-3 transition-colors hover:bg-sunk hover:text-ink;
+  }
+
+  .dg-segment[aria-pressed="true"],
+  .dg-segment[aria-checked="true"] {
+    @apply border-brand-fill bg-brand-fill text-white
+           hover:bg-brand-fill-hover hover:text-white;
+  }
+
+  /* The heading inside a card, repeated often enough to be worth naming. */
+  .dg-card-title {
+    @apply text-[15px] font-semibold text-ink;
   }
 }

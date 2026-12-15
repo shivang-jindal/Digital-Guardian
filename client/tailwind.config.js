@@ -53,6 +53,19 @@ export default {
         "brand-tint": "rgb(var(--brand-tint) / <alpha-value>)",
         "brand-tint-ink": "rgb(var(--brand-tint-ink) / <alpha-value>)",
         "brand-tint-line": "rgb(var(--brand-tint-line) / <alpha-value>)",
+
+        // Outcome colours. Separate from the accent on purpose: green is the
+        // product's identity, so it cannot also mean "passed".
+        danger: "rgb(var(--danger) / <alpha-value>)",
+        "danger-fill": "rgb(var(--danger-fill) / <alpha-value>)",
+        "danger-tint": "rgb(var(--danger-tint) / <alpha-value>)",
+        "danger-tint-ink": "rgb(var(--danger-tint-ink) / <alpha-value>)",
+        "danger-tint-line": "rgb(var(--danger-tint-line) / <alpha-value>)",
+
+        warn: "rgb(var(--warn) / <alpha-value>)",
+        "warn-tint": "rgb(var(--warn-tint) / <alpha-value>)",
+        "warn-tint-ink": "rgb(var(--warn-tint-ink) / <alpha-value>)",
+        "warn-tint-line": "rgb(var(--warn-tint-line) / <alpha-value>)",
       },
       fontFamily: {
         sans: [

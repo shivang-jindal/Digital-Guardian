@@ -133,18 +133,18 @@ export function Antivirus() {
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-[15px] font-semibold">Protection status</h2>
+                  <h2 className="dg-card-title">Protection status</h2>
                   <p className="mt-1.5 text-[13.5px] text-ink-3">
                     Engine: <span className="font-medium text-ink">{overview.engineName}</span>
                   </p>
-                  {overview.reason && <p className="mt-1 text-[12.5px] text-amber-700 dark:text-amber-400">{overview.reason}</p>}
+                  {overview.reason && <p className="mt-1 text-[12.5px] text-warn">{overview.reason}</p>}
                 </div>
-                <span className={`px-2 py-[3px] text-[10px] font-bold uppercase tracking-wider ${
+                <span className={`dg-badge ${
                   overview.available
                     ? overview.realTimeProtection === false
-                      ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
-                      : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                    : "bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                      ? "dg-badge-danger"
+                      : "dg-badge-success"
+                    : "dg-badge-neutral"
                 }`}>
                   {overview.available
                     ? overview.realTimeProtection === false ? "At risk" : "Protected"
@@ -178,7 +178,7 @@ export function Antivirus() {
 
             {/* Full system scan */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Full system scan</h2>
+              <h2 className="dg-card-title">Full system scan</h2>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                 Runs your engine's own full-system scan across the whole machine. It can take 30+ minutes on a large
                 disk and continues in the background.
@@ -202,7 +202,7 @@ export function Antivirus() {
 
             {/* Threat history */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Threat history</h2>
+              <h2 className="dg-card-title">Threat history</h2>
               {history && <p className="mt-1.5 text-[12.5px] text-ink-3">{history.note}</p>}
               {history && history.records.length > 0 ? (
                 <ul className="mt-4 divide-y divide-line">
@@ -223,7 +223,7 @@ export function Antivirus() {
 
             {/* Protection monitor */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Real-time protection monitor</h2>
+              <h2 className="dg-card-title">Real-time protection monitor</h2>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                 Watches your engine's protection state every 5 minutes and records any change.
               </p>
@@ -232,7 +232,7 @@ export function Antivirus() {
                   {events.slice(0, 10).map((e, i) => (
                     <li key={i} className="py-2.5 text-[12.5px]">
                       <span className="text-ink-4">{new Date(e.at).toLocaleString()} — </span>
-                      <span className={e.realTimeProtection === false ? "text-red-700 dark:text-red-400" : "text-ink-3"}>{e.message}</span>
+                      <span className={e.realTimeProtection === false ? "text-danger" : "text-ink-3"}>{e.message}</span>
                     </li>
                   ))}
                 </ul>
@@ -243,7 +243,7 @@ export function Antivirus() {
 
             {/* Scheduled scans */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Automatic scans</h2>
+              <h2 className="dg-card-title">Automatic scans</h2>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                 Run a full system scan on a recurring schedule. The main process keeps the timer, so it runs even
                 with the window closed.

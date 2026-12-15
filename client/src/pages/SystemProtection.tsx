@@ -91,7 +91,7 @@ export function SystemProtection() {
           <>
             {/* Firewall */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Windows Firewall</h2>
+              <h2 className="dg-card-title">Windows Firewall</h2>
               {firewall && <p className="mt-1.5 text-[13.5px] text-ink-3">{firewall.note}</p>}
               {firewall && firewall.profiles.length > 0 ? (
                 <ul className="mt-4 divide-y divide-line">
@@ -123,7 +123,7 @@ export function SystemProtection() {
 
             {/* Tamper protection */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Defender Tamper Protection</h2>
+              <h2 className="dg-card-title">Defender Tamper Protection</h2>
               {tamper && (
                 <>
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">{tamper.note}</p>
@@ -141,7 +141,7 @@ export function SystemProtection() {
 
             {/* Integrity / platform checks */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Platform &amp; integrity checks</h2>
+              <h2 className="dg-card-title">Platform &amp; integrity checks</h2>
               {integrity && integrity.checks.length === 0 && (
                 <p className="mt-2 text-[13px] text-ink-4">
                   No platform checks are available on this build or platform.
@@ -154,12 +154,12 @@ export function SystemProtection() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[13.5px] font-medium text-ink">{c.title}</span>
                         <span
-                          className={`px-2 py-[2px] text-[10px] font-bold uppercase tracking-wide ${
+                          className={`dg-badge ${
                             c.status === "ok"
-                              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                              ? "dg-badge-success"
                               : c.status === "warning"
-                                ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                                : "bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                                ? "dg-badge-warn"
+                                : "dg-badge-neutral"
                           }`}
                         >
                           {c.status}

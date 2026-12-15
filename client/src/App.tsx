@@ -6,12 +6,12 @@
  */
 
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 import type { AppStatus, AuthStatus } from "@nalorel/shared";
 import { api } from "./lib/api";
 import { tryRefreshSession } from "./lib/auth";
 import { Layout } from "./components/Layout";
-import { ErrorBanner } from "./components/ui";
+import { Button, EmptyState, ErrorBanner, Spinner } from "./components/ui";
 
 const Dashboard = lazy(() => import("./pages/Dashboard").then((m) => ({ default: m.Dashboard })));
 const Detect = lazy(() => import("./pages/Detect").then((m) => ({ default: m.Detect })));
@@ -179,13 +179,13 @@ export function App() {
         // them first and redirecting afterwards would flash a protected screen
         // and then take it away, which looks exactly like a bug.
         <div className="dg-card">
-          <p className="text-[13.5px] text-ink-3">Checking sign-in…</p>
+          <Spinner label="Checking sign-in" />
         </div>
       ) : (
         <Suspense
           fallback={
             <div className="dg-card" role="status" aria-live="polite">
-              Loading this screen…
+              <Spinner label="Loading this screen" />
             </div>
           }
         >
@@ -254,12 +254,15 @@ export function App() {
             path="*"
             element={
               signedIn ? (
-                <div className="dg-card">
-                  <h1 className="text-[17px] font-semibold">Page not found</h1>
-                  <p className="mt-2 text-[13.5px] text-ink-3">
-                    That page does not exist. Use the sidebar to get back to a working screen.
-                  </p>
-                </div>
+                <EmptyState
+                  title="Page not found"
+                  body="That page does not exist. Use the sidebar to get back to a working screen."
+                  action={
+                    <Link to="/">
+                      <Button>Go to the dashboard</Button>
+                    </Link>
+                  }
+                />
               ) : (
                 <Navigate to="/account" replace />
               )

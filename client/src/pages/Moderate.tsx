@@ -86,7 +86,7 @@ export function Moderate() {
         description="Review a message for harassment, threats or coercion. The analysis points at wording that may be harmful; you decide what it means."
       />
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,360px)_1fr]">
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,360px)_1fr]">
         <div className="space-y-5">
           <Card>
             <form onSubmit={submit} className="space-y-5">
@@ -120,7 +120,7 @@ export function Moderate() {
           {notice && (
             <p
               role="status"
-              className="border-l-2 border-brand bg-brand-tint px-4 py-2.5 text-[13.5px] text-brand-tint-ink dark:text-brand-tint-ink"
+              className="border-l-2 border-brand bg-brand-tint px-4 py-2.5 text-[13.5px] text-brand-tint-ink"
             >
               {notice}
             </p>
@@ -133,7 +133,7 @@ export function Moderate() {
 
           <Card>
             <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="text-[15px] font-semibold">Your cases</h2>
+              <h2 className="dg-card-title">Your cases</h2>
               <Button variant="ghost" onClick={loadCases}>
                 Refresh
               </Button>
@@ -142,21 +142,33 @@ export function Moderate() {
             {casesError && <ErrorBanner message={casesError} onRetry={loadCases} />}
 
             {cases.length === 0 && !casesError && (
- <p className="text-[13.5px] leading-relaxed text-ink-3">
+              <p className="text-[13.5px] leading-relaxed text-ink-3">
                 No saved incidents. Run a review above and choose &quot;Save as incident&quot; to keep a record.
               </p>
             )}
 
-            <ul className="divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+            <ul className="divide-y divide-line">
               {cases.map((c) => (
                 <li key={c.id} className="py-3.5">
-                  <p className="truncate text-[13.5px] text-[#44403c] dark:text-[#d6d3cd]">{c.preview}</p>
- <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-ink-4">
-                    {c.status}
-                    {c.category ? ` · ${c.category}` : ""}
+                  <p className="truncate text-[13.5px] text-ink-2">{c.preview}</p>
+                  <p className="mt-1.5 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-ink-4">
+                    <span
+                      className={`dg-badge ${
+                        c.status === "pending"
+                          ? "dg-badge-warn"
+                          : c.status === "claimed"
+                            ? "dg-badge-neutral"
+                            : c.status === "resolved"
+                              ? "dg-badge-success"
+                              : "dg-badge-neutral"
+                      }`}
+                    >
+                      {c.status}
+                    </span>
+                    {c.category && <span>{c.category}</span>}
                   </p>
                   {c.resolutionSummary && (
- <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-4">
+                    <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-4">
                       {c.resolutionSummary}
                     </p>
                   )}

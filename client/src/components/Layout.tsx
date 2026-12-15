@@ -118,7 +118,7 @@ export function Layout({ status, children }: { status: AppStatus | null; childre
 
       <nav
         aria-label="Main"
-        className="flex w-60 shrink-0 flex-col border-r border-line bg-chrome"
+        className="flex w-64 shrink-0 flex-col border-r border-line bg-chrome [--ring-offset:rgb(var(--chrome))]"
       >
         <div className="border-b border-line px-5 py-4">
           <div className="flex items-center gap-3">
@@ -142,10 +142,15 @@ export function Layout({ status, children }: { status: AppStatus | null; childre
            * which is what it would mean if the heading were the element being
            * first-child-tested.
            */}
-        <div className="flex-1 overflow-y-auto px-3 py-3">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3">
           {NAV.map((group) => (
             <div key={group.heading} className="pt-3.5 first:pt-0">
-              <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.13em] text-ink-4">
+              {/*
+               * Sticky group headings: the sidebar is long enough to scroll,
+               * and a heading that stays at the edge tells you which run of
+               * items you are in without adding a second navigation surface.
+               */}
+              <div className="sticky top-0 z-10 -mx-3 select-none bg-chrome px-6 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.13em] text-ink-4">
                 {group.heading}
               </div>
               <ul className="space-y-px">
@@ -164,7 +169,7 @@ export function Layout({ status, children }: { status: AppStatus | null; childre
                     >
                       {({ isActive }) => (
                         <>
-                          <span>{item.label}</span>
+                          <span className="shrink-0">{item.label}</span>
                           {/*
                             The hint is informational, so it must clear 4.5:1
                             wherever it sits - and it does not sit in one place.
@@ -176,7 +181,7 @@ export function Layout({ status, children }: { status: AppStatus | null; childre
                             ground, not a louder message.
                           */}
                           <span
-                            className={`truncate text-[11px] ${
+                            className={`min-w-0 truncate text-right text-[11px] ${
                               isActive ? "text-ink-3" : "text-ink-4"
                             }`}
                           >
@@ -199,7 +204,7 @@ export function Layout({ status, children }: { status: AppStatus | null; childre
                 <span
                   aria-hidden="true"
                   className={`inline-block h-1.5 w-1.5 ${
-                    status.online ? "bg-emerald-500" : "bg-ink-4"
+                    status.online ? "bg-brand" : "bg-ink-4"
                   }`}
                 />
                 {status.online ? "Online" : "Offline — local checks only"}
@@ -209,7 +214,7 @@ export function Layout({ status, children }: { status: AppStatus | null; childre
                 <span>Platform</span><span className="truncate text-right">{status.platform}/{status.arch}</span>
                 <span>Retention</span><span className="truncate text-right">{status.retentionDays}d</span>
               </div>
-              <div className="mt-2 truncate font-mono text-[9.5px] text-ink-5" title={status.databasePath}>
+              <div className="mt-2 truncate font-mono text-[10px] text-ink-4" title={status.databasePath}>
                 {status.databasePath}
               </div>
             </>
@@ -225,7 +230,7 @@ export function Layout({ status, children }: { status: AppStatus | null; childre
        * panel look squeezed. The generous spacing is kept where there is room
        * for it.
        */}
-      <main id="main" className="flex-1 overflow-y-auto bg-page">
+      <main id="main" className="min-w-0 flex-1 overflow-y-auto bg-page [--ring-offset:rgb(var(--page))]">
         <div className="mx-auto max-w-4xl px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10">
           {children}
         </div>

@@ -52,7 +52,7 @@ export function AnalysisResult({
   return (
     <div className="space-y-5">
       {error && (
-        <p role="alert" className="text-[13.5px] text-[#b91c1c]">
+        <p role="alert" className="text-[13.5px] text-danger">
           {error}
         </p>
       )}
@@ -70,13 +70,13 @@ export function AnalysisResult({
 
         <p className="mt-4 text-[15px] leading-relaxed">{analysis.summary}</p>
 
- <p className="mt-3 border-l-2 border-[#d6d3cd] pl-3.5 text-[13.5px] leading-relaxed text-ink-3 dark:border-[#35332f]">
+ <p className="mt-3 border-l-2 border-rule pl-3.5 text-[13.5px] leading-relaxed text-ink-3">
           {style.description}
         </p>
 
         {analysis.confidence && (
  <p className="mt-3 text-[13.5px] leading-relaxed text-ink-3">
-            <span className="font-medium text-[#44403c] dark:text-[#d6d3cd]">
+            <span className="font-medium text-ink-2">
               Evidence quality: {analysis.confidence.level}.
             </span>{" "}
             {analysis.confidence.caveat}
@@ -137,7 +137,7 @@ export function AnalysisResult({
             below.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+          <ul className="mt-3 divide-y divide-line">
             {analysis.findings.map((f, i) => (
               <li key={f.id ?? i} className="py-3.5 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -145,17 +145,17 @@ export function AnalysisResult({
                   <span className="text-[14px] font-medium">{f.title}</span>
  {!f.isSignal && <span className="text-[11px] text-ink-4">(context, not a risk signal)</span>}
                 </div>
-                <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#44403c] dark:text-[#d6d3cd]">
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">
                   {f.explanation}
                 </p>
                 {f.evidence && (
- <p className="mt-2 border-l-2 border-[#e7e5e0] bg-[#faf9f7] px-3 py-1.5 font-mono text-[11.5px] text-ink-3 dark:border-[#2a2926] dark:bg-[#161513]">
+                  <p className="dg-well mt-2 font-mono text-[11.5px] text-ink-3">
                     {f.evidence}
                   </p>
                 )}
                 {f.recommendedAction && (
  <p className="mt-1.5 text-[13px] text-ink-3">
-                    <span className="font-medium text-[#44403c] dark:text-[#d6d3cd]">Suggested:</span>{" "}
+                    <span className="font-medium text-ink-2">Suggested:</span>{" "}
                     {f.recommendedAction}
                   </p>
                 )}
@@ -171,15 +171,15 @@ export function AnalysisResult({
  <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-4">Sources</h2>
           <ul className="mt-3 space-y-3">
             {analysis.sources.map((s) => (
-              <li key={s.id} className="border border-[#e7e5e0] p-3.5 dark:border-[#2a2926]">
+              <li key={s.id} className="border border-line p-3.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wider ${
+                    className={`dg-badge ${
                       s.stance === "supports"
-                        ? "bg-[#ecfdf5] text-[#065f46]"
+                        ? "dg-badge-success"
                         : s.stance === "contradicts"
-                          ? "bg-[#fef2f2] text-[#991b1b]"
-                          : "bg-[#f5f5f4] text-[#57534e]"
+                          ? "dg-badge-danger"
+                          : "dg-badge-neutral"
                     }`}
                   >
                     {s.stance}
@@ -191,7 +191,7 @@ export function AnalysisResult({
  {s.publishedAt && <p className="mt-1.5 text-[11.5px] text-ink-4">Published {s.publishedAt}</p>}
                 <button
                   type="button"
-                  className="mt-2.5 text-[13px] font-medium text-brand underline underline-offset-2 hover:text-brand-fill-hover dark:text-brand"
+                  className="mt-2.5 text-[13px] font-medium text-brand underline underline-offset-2 hover:text-brand-fill-hover"
                   onClick={() => void api.openExternal(s.url)}
                 >
                   Open in browser
@@ -203,8 +203,8 @@ export function AnalysisResult({
       )}
 
       {/* 3. Limitations - always rendered. */}
-      <section className="dg-card border-[#fcd34d] dark:border-[#78350f]">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#92400e] dark:text-[#fcd34d]">
+      <section className="dg-card border-warn">
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-warn-tint-ink">
           What this analysis could not determine
         </h2>
         {analysis.limitations.length === 0 ? (
@@ -212,7 +212,7 @@ export function AnalysisResult({
             No limitations were recorded for this check.
           </p>
         ) : (
-          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-[#44403c] dark:text-[#d6d3cd]">
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13.5px] leading-relaxed text-ink-2">
             {analysis.limitations.map((l, i) => (
               <li key={i}>{l}</li>
             ))}
@@ -224,7 +224,7 @@ export function AnalysisResult({
       {analysis.recommendedActions.length > 0 && (
         <section className="dg-card">
  <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-4">What to do next</h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-5 text-[13.5px] leading-relaxed text-[#44403c] dark:text-[#d6d3cd]">
+          <ol className="mt-3 list-decimal space-y-2 pl-5 text-[13.5px] leading-relaxed text-ink-2">
             {analysis.recommendedActions.map((a, i) => (
               <li key={i}>{a}</li>
             ))}
@@ -241,12 +241,12 @@ export function AnalysisResult({
               <li key={i} className="flex flex-wrap items-baseline gap-2 text-[13.5px]">
                 <span className="font-medium">{p.provider}</span>
                 <span
-                  className={`px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wider ${
+                  className={`dg-badge ${
                     p.status === "ok"
-                      ? "bg-[#ecfdf5] text-[#065f46]"
+                      ? "dg-badge-success"
                       : p.status === "unavailable" || p.status === "error"
-                        ? "bg-[#fef2f2] text-[#991b1b]"
-                        : "bg-[#f5f5f4] text-[#57534e]"
+                        ? "dg-badge-danger"
+                        : "dg-badge-neutral"
                   }`}
                 >
                   {p.status.replace(/_/g, " ")}

@@ -24,11 +24,11 @@ import type { PasswordSummary, PasswordDetail } from "@nalorel/shared";
 import { auditPassword, describeCrackTime, type PasswordAudit } from "@nalorel/shared";
 
 const SCORE_TONE = [
-  { bar: "bg-red-600", chip: "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300" },
-  { bar: "bg-red-500", chip: "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300" },
-  { bar: "bg-amber-500", chip: "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300" },
-  { bar: "bg-emerald-500", chip: "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" },
-  { bar: "bg-emerald-600", chip: "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" },
+  { bar: "bg-danger", chip: "border-danger-tint-line bg-danger-tint text-danger-tint-ink" },
+  { bar: "bg-danger", chip: "border-danger-tint-line bg-danger-tint text-danger-tint-ink" },
+  { bar: "bg-warn", chip: "border-warn-tint-line bg-warn-tint text-warn-tint-ink" },
+  { bar: "bg-brand", chip: "border-brand-tint-line bg-brand-tint text-brand-tint-ink" },
+  { bar: "bg-brand", chip: "border-brand-tint-line bg-brand-tint text-brand-tint-ink" },
 ] as const;
 
 const VERDICT_COPY: Record<PasswordAudit["verdict"], { title: string; body: string }> = {
@@ -207,15 +207,15 @@ export function Passwords() {
         {audit && verdict && (
           <Card>
             <div
-              className={`border-l-4 px-4 py-3.5 ${
+              className={`border-l-2 px-4 py-3.5 ${
                 audit.verdict === "acceptable"
-                  ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50"
+                  ? "border-brand bg-brand-tint"
                   : audit.verdict === "improve"
-                    ? "border-amber-500 bg-amber-50 dark:bg-amber-950/50"
-                    : "border-red-600 bg-red-50 dark:bg-red-950/50"
+                    ? "border-warn bg-warn-tint"
+                    : "border-danger bg-danger-tint"
               }`}
             >
-              <h2 className="text-[15px] font-semibold text-ink">{verdict.title}</h2>
+              <h2 className="dg-card-title">{verdict.title}</h2>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">{verdict.body}</p>
             </div>
           </Card>
@@ -223,7 +223,7 @@ export function Passwords() {
 
         {audit && audit.issues.length > 0 && (
           <Card>
-            <h2 className="text-[15px] font-semibold">
+            <h2 className="dg-card-title">
               What is wrong ({audit.issues.length})
             </h2>
             <ul className="mt-4 space-y-4">
@@ -248,11 +248,11 @@ export function Passwords() {
 
         {audit && audit.strengths.length > 0 && (
           <Card>
-            <h2 className="text-[15px] font-semibold">What it does well</h2>
+            <h2 className="dg-card-title">What it does well</h2>
             <ul className="mt-3 space-y-2">
               {audit.strengths.map((strength) => (
                 <li key={strength} className="flex gap-2.5 text-[13.5px] leading-relaxed text-ink-3">
-                  <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 bg-emerald-700" />
+                  <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 bg-brand" />
                   {strength}
                 </li>
               ))}
@@ -262,7 +262,7 @@ export function Passwords() {
 
         {audit && (
           <Card>
-            <h2 className="text-[15px] font-semibold">How long it would take to guess</h2>
+            <h2 className="dg-card-title">How long it would take to guess</h2>
             <dl className="mt-4 divide-y divide-line">
               <div className="flex flex-wrap gap-x-4 gap-y-1 py-3">
                 <dt className="w-56 shrink-0 text-[12.5px] text-ink-4">
@@ -297,7 +297,7 @@ export function Passwords() {
         </ScopeNotice>
 
         <Card>
-          <h2 className="text-[15px] font-semibold">Why nothing is sent</h2>
+          <h2 className="dg-card-title">Why nothing is sent</h2>
           <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">
             A password checker that uploads what it is checking has told an attacker where to look.
             The scoring rules run inside this window - you can watch the score change as you type,
@@ -311,7 +311,7 @@ export function Passwords() {
         </Card>
 
         <Card>
-          <h2 className="text-[15px] font-semibold">Saved passwords</h2>
+          <h2 className="dg-card-title">Saved passwords</h2>
           <p className="mt-1 text-[13px] text-ink-3">{storeNote || "Loading local store…"}</p>
           <p className="dg-hint mt-1">
             Entries stay on this device and are protected by its secure storage. Nothing is uploaded or synchronised.

@@ -32,12 +32,12 @@ import type {
 type Tab = "monitor" | "shield" | "scan" | "report" | "blocklist" | "signatures" | "suppressions" | "quarantine" | "firewall";
 
 const severityClass: Record<string, string> = {
-  malicious: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300",
-  suspicious: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  info: "bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-  high: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300",
-  medium: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  low: "bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
+  malicious: "bg-danger-tint text-danger-tint-ink",
+  suspicious: "bg-warn-tint text-warn-tint-ink",
+  info: "bg-sunk text-ink-3",
+  high: "bg-danger-tint text-danger-tint-ink",
+  medium: "bg-warn-tint text-warn-tint-ink",
+  low: "bg-sunk text-ink-3",
 };
 
 export function OurShield() {
@@ -371,7 +371,7 @@ export function OurShield() {
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-[15px] font-semibold">Engine status</h2>
+              <h2 className="dg-card-title">Engine status</h2>
               <p className="mt-1 text-[13px] text-ink-3">
                 Digital Guardian engine · signature database v{signatures?.version ?? "—"} ·{" "}
                 {signatures?.signatures.length ?? 0} signatures · updated{" "}
@@ -411,8 +411,8 @@ export function OurShield() {
           <>
             <Card>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-[15px] font-semibold">Protection Service</h2>
-                <span className={`px-2 py-[2px] text-[10px] font-bold uppercase tracking-wide ${protection?.running ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300"}`}>
+                <h2 className="dg-card-title">Protection Service</h2>
+                <span className={`dg-badge ${protection?.running ? "dg-badge-success" : "dg-badge-neutral"}`}>
                   {protection?.running ? "running" : "stopped"}
                 </span>
               </div>
@@ -450,7 +450,7 @@ export function OurShield() {
             </Card>
 
             <Card>
-              <h2 className="text-[15px] font-semibold">Event timeline</h2>
+              <h2 className="dg-card-title">Event timeline</h2>
               {!protection || protection.events.length === 0 ? (
                 <p className="mt-2 text-[13px] text-ink-4">No events yet.</p>
               ) : (
@@ -489,8 +489,8 @@ export function OurShield() {
         {tab === "shield" && (
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold">Real-time file shield</h2>
-              <span className={`px-2 py-[2px] text-[10px] font-bold uppercase tracking-wide ${shield?.running ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300"}`}>
+              <h2 className="dg-card-title">Real-time file shield</h2>
+              <span className={`dg-badge ${shield?.running ? "dg-badge-success" : "dg-badge-neutral"}`}>
                 {shield?.running ? "active" : "stopped"}
               </span>
             </div>
@@ -510,7 +510,7 @@ export function OurShield() {
                 {shieldFolders.map((p) => (
                   <li key={p} className="flex items-center justify-between gap-2 break-all text-[12px] text-ink-3">
                     <span>{p}</span>
-                    <button className="text-[11px] text-rose-600 hover:underline" onClick={() => setShieldFolders((prev) => prev.filter((x) => x !== p))}>Remove</button>
+                    <button className="text-[11px] text-danger hover:underline" onClick={() => setShieldFolders((prev) => prev.filter((x) => x !== p))}>Remove</button>
                   </li>
                 ))}
               </ul>
@@ -540,7 +540,7 @@ export function OurShield() {
         {tab === "report" && (
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold">Security report</h2>
+              <h2 className="dg-card-title">Security report</h2>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] text-ink-4">{report ? new Date(report.generatedAt).toLocaleString() : "—"}</span>
                 <Button
@@ -568,7 +568,7 @@ export function OurShield() {
                   <li key={item.id} className="py-3.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[13.5px] font-medium text-ink">{item.detected}</span>
-                      <span className={`px-1.5 py-[2px] text-[10px] font-bold uppercase tracking-wide ${severityClass[item.confidence] ?? "bg-gray-200 text-gray-700"}`}>
+                      <span className={`px-1.5 py-[2px] text-[10px] font-bold uppercase tracking-wide ${severityClass[item.confidence] ?? "bg-sunk text-ink-3"}`}>
                         {item.confidence} confidence
                       </span>
                     </div>
@@ -590,7 +590,7 @@ export function OurShield() {
         {tab === "blocklist" && (
           <>
             <Card>
-              <h2 className="text-[15px] font-semibold">Our active blocklist</h2>
+              <h2 className="dg-card-title">Our active blocklist</h2>
               <p className="mt-1 text-[13px] text-ink-3">
                 Domains are blocked via the hosts file, IPs via outbound DG-BL Windows Firewall rules. Both are reversible.
               </p>
@@ -624,7 +624,7 @@ export function OurShield() {
               )}
             </Card>
             <Card>
-              <h2 className="text-[15px] font-semibold">Apply / revert / inspect</h2>
+              <h2 className="dg-card-title">Apply / revert / inspect</h2>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button onClick={() => void applyBlock()} loading={busy}>Apply blocking</Button>
                 <Button variant="secondary" loading={busy} onClick={() => { if (window.confirm("Remove all Digital Guardian hosts entries and DG-BL firewall rules?")) void callSimple(() => api.ourAvBlockRevert()); }}>Revert</Button>
@@ -641,7 +641,7 @@ export function OurShield() {
                 <div className="mt-4 border-t border-line pt-3">
                   <p className="text-[12.5px] text-ink-3">Checked {connections.checked} established connection(s); {connections.matches.length} matched our IP blocklist.</p>
                   {connections.matches.map((m) => (
-                    <p key={`${m.address}-${m.port}`} className="mt-1 text-[12px] text-rose-600">{m.address}{m.port ? `:${m.port}` : ""} — {m.ruleValue}</p>
+                    <p key={`${m.address}-${m.port}`} className="mt-1 text-[12px] text-danger">{m.address}{m.port ? `:${m.port}` : ""} — {m.ruleValue}</p>
                   ))}
                   <p className="mt-2 text-[11.5px] text-ink-4">{connections.note}</p>
                 </div>
@@ -652,7 +652,7 @@ export function OurShield() {
 
         {tab === "scan" && (
           <Card>
-            <h2 className="text-[15px] font-semibold">Scan with our engine</h2>
+            <h2 className="dg-card-title">Scan with our engine</h2>
             <p className="mt-1 text-[13px] text-ink-3">Choose a folder. We hash files and match them against our signatures and heuristics.</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button variant="secondary" onClick={() => void pickFolder()}>Choose folder…</Button>
@@ -710,7 +710,7 @@ export function OurShield() {
 
         {tab === "signatures" && (
           <Card>
-            <h2 className="text-[15px] font-semibold">Our signature database</h2>
+            <h2 className="dg-card-title">Our signature database</h2>
             <p className="mt-1 text-[13px] text-ink-3">
               Known items we recognise. A harmless test item is included so you can confirm detection works.
             </p>
@@ -749,7 +749,7 @@ export function OurShield() {
 
         {tab === "suppressions" && (
           <Card>
-            <h2 className="text-[15px] font-semibold">False-positive handling</h2>
+            <h2 className="dg-card-title">False-positive handling</h2>
             <p className="mt-1 text-[13px] text-ink-3">Suppress a heuristic rule after review. Exact signature detections are never suppressed. You can remove any suppression here.</p>
             <div className="mt-4 grid gap-2">
               <input className="dg-input" placeholder="Rule name or item identifier" value={suppressionValue} onChange={(e) => setSuppressionValue(e.target.value)} />
@@ -773,7 +773,7 @@ export function OurShield() {
 
         {tab === "quarantine" && (
           <Card>
-            <h2 className="text-[15px] font-semibold">Our quarantine</h2>
+            <h2 className="dg-card-title">Our quarantine</h2>
             {quarantine.length === 0 ? (
               <p className="mt-2 text-[13px] text-ink-4">Nothing is quarantined.</p>
             ) : (
@@ -797,7 +797,7 @@ export function OurShield() {
         {tab === "firewall" && (
           <>
             <Card>
-              <h2 className="text-[15px] font-semibold">Our firewall rules</h2>
+              <h2 className="dg-card-title">Our firewall rules</h2>
               <p className="mt-1 text-[13px] text-ink-3">
                 We own the policy; the OS enforces it. Rules are named DG-* in Windows Firewall and can be reverted there.
               </p>
@@ -839,7 +839,7 @@ export function OurShield() {
               )}
             </Card>
             <Card>
-              <h2 className="text-[15px] font-semibold">Apply / revert</h2>
+              <h2 className="dg-card-title">Apply / revert</h2>
               <p className="mt-1 text-[13px] text-ink-3">Applying needs administrator rights. Every rule is reversible.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button onClick={() => void syncFirewall()} loading={busy}>Apply rules to OS firewall</Button>

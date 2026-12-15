@@ -35,25 +35,19 @@ const STYLES: Record<RiskLevel, RiskStyle> = {
   low: {
     label: "Low concern",
     glyph: "L",
-    chip:
-      "border-emerald-200 bg-emerald-50 text-emerald-800 " +
-      "dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+    chip: "border-brand-tint-line bg-brand-tint text-brand-tint-ink",
     description: "A small number of minor indicators. Worth knowing, not urgent.",
   },
   caution: {
     label: "Needs caution",
     glyph: "!",
-    chip:
-      "border-amber-300 bg-amber-50 text-amber-800 " +
-      "dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300",
+    chip: "border-warn-tint-line bg-warn-tint text-warn-tint-ink",
     description: "Something worth being careful about. Read the findings before continuing.",
   },
   high: {
     label: "High concern",
     glyph: "!!",
-    chip:
-      "border-red-300 bg-red-50 text-red-800 " +
-      "dark:border-red-800 dark:bg-red-950 dark:text-red-300",
+    chip: "border-danger-tint-line bg-danger-tint text-danger-tint-ink",
     description:
       "Strong indicators of a real risk. Treat this as unsafe until you have checked it yourself.",
   },
@@ -102,10 +96,10 @@ export function RiskBadge({
 export function SeverityBadge({ severity }: { severity: string }) {
   const tone: Record<string, string> = {
     info: "border-rule bg-surface text-ink-3 dark:bg-sunk",
-    low: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
-    medium: "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300",
+    low: "border-brand-tint-line bg-brand-tint text-brand-tint-ink",
+    medium: "border-warn-tint-line bg-warn-tint text-warn-tint-ink",
     high: "border-orange-300 bg-orange-50 text-orange-800 dark:border-orange-800 dark:bg-orange-950 dark:text-orange-300",
-    critical: "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-300",
+    critical: "border-danger-tint-line bg-danger-tint text-danger-tint-ink",
   };
   return (
     <span

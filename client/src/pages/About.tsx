@@ -18,19 +18,19 @@ export function About({ status }: { status: AppStatus | null }) {
 
       <div className="space-y-5">
         <Card>
-          <h2 className="text-[15px] font-semibold">Digital Guardian</h2>
+          <h2 className="dg-card-title">Digital Guardian</h2>
  <p className="mt-1 text-[13px] text-ink-4">
             A safer way to navigate the digital world.
           </p>
-          <p className="mt-4 text-[13.5px] leading-relaxed text-[#44403c] dark:text-[#d6d3cd]">
+          <p className="mt-4 text-[13.5px] leading-relaxed text-ink-2">
             Four tools in one place: check links and messages for scam and phishing patterns, investigate claims against
             published sources, understand what a service does with your data, and review messages that may be harmful.
           </p>
         </Card>
 
         <Card>
-          <h2 className="text-[15px] font-semibold">What this application cannot do</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-[13.5px] leading-relaxed text-[#44403c] dark:text-[#d6d3cd]">
+          <h2 className="dg-card-title">What this application cannot do</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-[13.5px] leading-relaxed text-ink-2">
             <li>It cannot guarantee that a website is safe. It can only report the indicators its checks found.</li>
             <li>
               It cannot prove a claim is true or false. It shows you what published sources say and how they relate to
@@ -49,7 +49,7 @@ export function About({ status }: { status: AppStatus | null }) {
         </Card>
 
         <Card>
-          <h2 className="text-[15px] font-semibold">Where your data lives</h2>
+          <h2 className="dg-card-title">Where your data lives</h2>
           <dl className="mt-4 space-y-3">
             <Row
               label="Analysis database"
@@ -70,7 +70,7 @@ export function About({ status }: { status: AppStatus | null }) {
         </Card>
 
         <Card>
-          <h2 className="text-[15px] font-semibold">Installation details</h2>
+          <h2 className="dg-card-title">Installation details</h2>
           <dl className="mt-4 space-y-3">
             <Row label="Version" value={status?.version ?? "—"} />
             <Row label="Platform" value={status ? `${status.platform} (${status.arch})` : "—"} />
@@ -88,7 +88,7 @@ export function About({ status }: { status: AppStatus | null }) {
 
 function Row({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="border-b border-[#eeece7] pb-3 last:border-0 dark:border-[#2a2926]">
+    <div className="border-b border-line pb-3 last:border-0">
       <dt className="text-[13px] font-medium">{label}</dt>
  <dd className="mt-0.5 break-all text-[13px] text-ink-3">
         {value}

@@ -84,7 +84,7 @@ export function SecurityCenter() {
           <>
             {/* Antivirus products */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Antivirus protection</h2>
+              <h2 className="dg-card-title">Antivirus protection</h2>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">{products?.note}</p>
               {products && products.products.length > 0 ? (
                 <ul className="mt-4 divide-y divide-line">
@@ -110,7 +110,7 @@ export function SecurityCenter() {
 
             {/* Spyware / persistence */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Spyware &amp; startup indicators</h2>
+              <h2 className="dg-card-title">Spyware &amp; startup indicators</h2>
               {spyware && (
                 <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                   Checked {spyware.startupEntries.length} startup entries and {spyware.extensions.length} browser
@@ -144,7 +144,7 @@ export function SecurityCenter() {
 
             {/* Browser security */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Browser security settings</h2>
+              <h2 className="dg-card-title">Browser security settings</h2>
               {browser && browser.browsers.length === 0 && (
                 <p className="mt-2 text-[13px] text-ink-4">No supported browser profiles were found on this machine.</p>
               )}
@@ -155,7 +155,7 @@ export function SecurityCenter() {
                     {b.settings.map((s) => (
                       <li key={s.name} className="flex flex-wrap gap-x-3 text-[12.5px]">
                         <span className="w-36 shrink-0 text-ink-3">{s.name}</span>
-                        <span className={s.value === false ? "text-amber-700 dark:text-amber-400" : "text-ink-3"}>
+                        <span className={s.value === false ? "text-warn" : "text-ink-3"}>
                           {s.value === null ? "Unknown" : s.value ? "On" : "Off"} — {s.detail}
                         </span>
                       </li>
@@ -167,7 +167,7 @@ export function SecurityCenter() {
 
             {/* File reputation */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Second opinion (optional)</h2>
+              <h2 className="dg-card-title">Second opinion (optional)</h2>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                 Send only a short fingerprint of a file for a second opinion. The file itself is never uploaded.
                 Requires a free key in Settings → External services.

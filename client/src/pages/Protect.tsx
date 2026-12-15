@@ -85,18 +85,14 @@ export function Protect() {
         description="Understand what a service does with your data, and work through a short checklist that makes everyday accounts harder to take over."
       />
 
-      <div className="mb-7 flex gap-px bg-[#e7e5e0] dark:bg-[#2a2926]">
+      <div className="dg-segmented mb-7">
         {(["policy", "checklist"] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTab(t)}
             aria-pressed={tab === t}
-            className={`border px-4 py-2 text-[13px] font-medium transition-colors ${
-              tab === t
-                ? "border-brand-fill bg-brand-fill text-white"
- : "border-[#e7e5e0] bg-white text-ink-3 hover:bg-[#f5f5f4] dark:border-[#2a2926] dark:bg-[#1c1b19]"
-            }`}
+            className="dg-segment px-4"
           >
             {t === "policy" ? "Privacy policy review" : `Security checklist (${done}/${items.length || 10})`}
           </button>
@@ -104,7 +100,7 @@ export function Protect() {
       </div>
 
       {tab === "policy" ? (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,360px)_1fr]">
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,360px)_1fr]">
           <div className="space-y-5">
             <Card>
               <form onSubmit={submit} className="space-y-5">
@@ -166,11 +162,32 @@ export function Protect() {
         </div>
       ) : (
         <Card>
-          <h2 className="text-[15px] font-semibold">Account and device checklist</h2>
- <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-ink-3">
+          <h2 className="dg-card-title">Account and device checklist</h2>
+          <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-ink-3">
             Stored only on this machine. Never enter a password, a PIN or a recovery code into a checklist — it is the
             wrong place for them, and a list is not a safe store.
           </p>
+
+          {items.length > 0 && (
+            <div className="mt-4 flex items-center gap-3">
+              <div
+                className="h-1 flex-1 bg-line"
+                role="progressbar"
+                aria-label="Checklist progress"
+                aria-valuemin={0}
+                aria-valuemax={items.length}
+                aria-valuenow={done}
+              >
+                <div
+                  className="h-full bg-brand-fill transition-[width]"
+                  style={{ width: `${items.length ? Math.round((done / items.length) * 100) : 0}%` }}
+                />
+              </div>
+              <span className="shrink-0 text-[11.5px] tabular-nums text-ink-4">
+                {done} of {items.length} done
+              </span>
+            </div>
+          )}
 
           {checklistError && (
             <div className="mt-4">
@@ -181,7 +198,7 @@ export function Protect() {
           {items.length === 0 && !checklistError ? (
             <Spinner label="Loading your checklist" />
           ) : (
-            <ul className="mt-5 divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+            <ul className="mt-5 divide-y divide-line">
               {items.map((item) => (
                 <li key={item.key} className="py-4 first:pt-0 last:pb-0">
                   <label className="flex cursor-pointer items-start gap-3">
@@ -189,17 +206,17 @@ export function Protect() {
                       type="checkbox"
                       checked={item.completed}
                       onChange={() => toggleItem(item)}
-                      className="mt-1"
+                      className="mt-1 h-4 w-4 shrink-0"
                     />
-                    <span>
+                    <span className="min-w-0">
                       <span
                         className={`block text-[14px] font-medium ${
- item.completed ? "text-ink-4 line-through" : ""
+                          item.completed ? "text-ink-4 line-through" : ""
                         }`}
                       >
                         {item.title}
                       </span>
- <span className="mt-1 block text-[13px] leading-relaxed text-ink-3">
+                      <span className="mt-1 block text-[13px] leading-relaxed text-ink-3">
                         {item.detail}
                       </span>
                     </span>

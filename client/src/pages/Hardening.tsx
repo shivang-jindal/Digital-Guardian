@@ -87,7 +87,7 @@ export function Hardening() {
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-[15px] font-semibold">Quiet mode ("shut up")</h2>
+                  <h2 className="dg-card-title">Quiet mode ("shut up")</h2>
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                     Silence non-critical alerts and banners. Critical security findings still surface, and protection
                     stays fully active — this only reduces noise.
@@ -98,7 +98,7 @@ export function Hardening() {
                 </Button>
               </div>
               {quiet?.enabled && (
-                <p className="mt-3 text-[12.5px] text-emerald-700 dark:text-emerald-400">
+                <p className="mt-3 text-[12.5px] text-brand">
                   Quiet mode is on — non-critical alerts are suppressed.
                 </p>
               )}
@@ -106,7 +106,7 @@ export function Hardening() {
 
             {/* Hardening findings */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Hardening checks</h2>
+              <h2 className="dg-card-title">Hardening checks</h2>
               {audit && (
                 <p className="mt-1.5 text-[13.5px] text-ink-3">
                   {audit.openCount === 0
@@ -126,7 +126,7 @@ export function Hardening() {
                       <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">{f.detail}</p>
                       <p className="mt-1.5 text-[12.5px] text-ink">{f.action}</p>
                       {f.applied ? (
-                        <p className="mt-1.5 text-[12px] text-emerald-700 dark:text-emerald-400">Already applied.</p>
+                        <p className="mt-1.5 text-[12px] text-brand">Already applied.</p>
                       ) : (
                         <div className="mt-2">
                           <Button variant="secondary" onClick={() => apply(f)} loading={busyId === f.id}>

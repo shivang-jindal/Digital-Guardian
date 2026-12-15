@@ -206,19 +206,19 @@ export function Vpn() {
 
         {/* --- The honest opening ------------------------------------------ */}
         <Card>
-          <h2 className="text-[15px] font-semibold">What this does, and does not do</h2>
+          <h2 className="dg-card-title">What this does, and does not do</h2>
  <ul className="mt-4 space-y-2.5 text-[13.5px] leading-relaxed text-ink-3">
             <li>
-              <strong className="text-[#44403c] dark:text-[#d6d3d1]">It uses the tunnel already in Windows.</strong>{" "}
+              <strong className="text-ink-2">It uses the tunnel already in Windows.</strong>{" "}
               Windows ships a signed VPN implementation. Digital Guardian drives that rather than installing an unsigned driver
               on your machine.
             </li>
             <li>
-              <strong className="text-[#44403c] dark:text-[#d6d3d1]">It checks your configuration files.</strong> Your
+              <strong className="text-ink-2">It checks your configuration files.</strong> Your
               own file, from a provider you chose. Errors explained in plain English.
             </li>
             <li>
-              <strong className="text-[#44403c] dark:text-[#d6d3d1]">It includes no VPN.</strong> Nothing is bundled,
+              <strong className="text-ink-2">It includes no VPN.</strong> Nothing is bundled,
               no credentials are shipped, and Digital Guardian never contacts a VPN company.
             </li>
           </ul>
@@ -226,7 +226,7 @@ export function Vpn() {
 
         {/* --- Provider picker --------------------------------------------- */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Set up your VPN provider</h2>
+          <h2 className="dg-card-title">Set up your VPN provider</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Pick the provider you already pay for. You will need the manual-setup credentials from your own account —
             Digital Guardian has no relationship with any of these companies, takes nothing from any connection, and holds none
@@ -237,12 +237,12 @@ export function Vpn() {
             <Spinner label="Loading providers" />
           ) : (
             <>
-              <ul className="mt-4 divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+              <ul className="mt-4 divide-y divide-line">
                 {providers.map((provider) => (
                   <li key={provider.id} className="py-3.5">
                     <button
                       type="button"
-                      className="w-full text-left"
+                      className="-mx-2 w-[calc(100%+1rem)] px-2 py-1 text-left transition-colors hover:bg-sunk/60"
                       onClick={() => {
                         setPickedProvider(provider);
                         // Default to the strongest protocol the provider offers.
@@ -269,7 +269,7 @@ export function Vpn() {
                           {provider.protocols.map((protocol) => (
                             <span
                               key={protocol}
- className="bg-[#f5f5f4] px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wider text-ink-3 dark:bg-[#2a2926]"
+                              className="dg-badge dg-badge-neutral"
                             >
                               {protocol}
                             </span>
@@ -285,7 +285,7 @@ export function Vpn() {
               </ul>
 
               {pickedProvider && (
-                <div className="mt-4 border border-[#e7e5e0] p-4 dark:border-[#2a2926]">
+                <div className="mt-4 border border-line p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[13.5px] font-semibold">{pickedProvider.name}</span>
                     <Button
@@ -317,7 +317,7 @@ export function Vpn() {
                   </div>
 
                   {pickedProvider.perDeviceKeys ? (
-                    <p className="mt-4 border-l-2 border-[#fcd34d] bg-[#fffbeb] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#92400e] dark:bg-[#2a1f0a] dark:text-[#fcd34d]">
+                    <p className="dg-callout-warn mt-4">
                       {pickedProvider.name} does not use a shared username and password. Download the configuration file
                       for each device from your account, then use &quot;Check a configuration&quot; below to validate it
                       before installing.
@@ -358,15 +358,15 @@ export function Vpn() {
                         return (
  <div className="mt-3 space-y-2 text-[12.5px] leading-relaxed text-ink-4">
                             <p>
-                              <span className="font-medium text-[#44403c] dark:text-[#d6d3d1]">You will need: </span>
+                              <span className="font-medium text-ink-2">You will need: </span>
                               {info.requires}
                             </p>
                             <p>
-                              <span className="font-medium text-[#44403c] dark:text-[#d6d3d1]">Trade-off: </span>
+                              <span className="font-medium text-ink-2">Trade-off: </span>
                               {info.tradeOff}
                             </p>
                             {!info.canConfigureHere && (
-                              <p className="border-l-2 border-[#fcd34d] bg-[#fffbeb] px-3 py-2 text-[#92400e] dark:bg-[#2a1f0a]">
+                              <p className="border-l-2 border-warn bg-warn-tint px-3 py-2 text-warn-tint-ink">
                                 Digital Guardian cannot create this one for you — it needs the provider&apos;s own client
                                 installed first. Download the configuration file from your account, install their client,
                                 then use &quot;Check a configuration&quot; below to make sure the file is right.
@@ -385,7 +385,7 @@ export function Vpn() {
 
         {/* --- Windows native VPN ------------------------------------------- */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Your connections on this computer</h2>
+          <h2 className="dg-card-title">Your connections on this computer</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Uses the tunnel built into Windows, so the connection also appears in Settings → Network &amp; internet → VPN.
           </p>
@@ -393,7 +393,7 @@ export function Vpn() {
           {winAvailable === null ? (
             <Spinner label="Checking Windows VPN" />
           ) : !winAvailable.available ? (
-            <p className="mt-4 border-l-2 border-[#fcd34d] bg-[#fffbeb] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#92400e] dark:bg-[#2a1f0a] dark:text-[#fcd34d]">
+            <p className="dg-callout-warn mt-4">
               {winAvailable.reason}
             </p>
           ) : (
@@ -405,7 +405,7 @@ export function Vpn() {
               {winConnections.length === 0 ? (
                 <p className="dg-hint mt-4">No VPN connections on this computer yet.</p>
               ) : (
-                <ul className="mt-4 divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+                <ul className="mt-4 divide-y divide-line">
                   {winConnections.map((connection) => {
                     const connected = connection.status.toLowerCase() === "connected";
                     return (
@@ -414,8 +414,8 @@ export function Vpn() {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="text-[13.5px] font-medium">{connection.name}</span>
                             <span
-                              className={`px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wider ${
- connected ? "bg-[#ecfdf5] text-[#065f46]" : "bg-[#f5f5f4] text-ink-3 dark:bg-[#2a2926]"
+                              className={`dg-badge ${
+                                connected ? "dg-badge-success" : "dg-badge-neutral"
                               }`}
                             >
                               {connection.status}
@@ -466,7 +466,7 @@ export function Vpn() {
                   Add a connection
                 </Button>
               ) : (
-                <div className="mt-4 border-t border-[#eeece7] pt-4 dark:border-[#2a2926]">
+                <div className="mt-4 border-t border-line pt-4">
                   <div className="space-y-3">
                     <div>
                       <label htmlFor="win-name" className="dg-label">
@@ -629,7 +629,7 @@ export function Vpn() {
 
         {/* --- Tunnel status ----------------------------------------------- */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Is your traffic going through a VPN right now?</h2>
+          <h2 className="dg-card-title">Is your traffic going through a VPN right now?</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Measured from this computer, not from what you asked for.
           </p>
@@ -642,10 +642,10 @@ export function Vpn() {
             <div
               className={`mt-4 border-l-2 pl-3.5 ${
                 status.connected && status.routingThroughTunnel
-                  ? "border-[#10b981] bg-[#ecfdf5]"
+                  ? "border-brand bg-brand-tint"
                   : status.connected
-                    ? "border-[#f59e0b] bg-[#fffbeb]"
-                    : "border-[#e7e5e0] bg-[#faf9f7] dark:border-[#2a2926] dark:bg-[#1c1b19]"
+                    ? "border-warn bg-warn-tint"
+                    : "border-line bg-sunk"
               }`}
             >
               <div className="px-3.5 py-3">
@@ -677,21 +677,19 @@ export function Vpn() {
 
         {/* --- Protocols --------------------------------------------------- */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Supported protocols</h2>
+          <h2 className="dg-card-title">Supported protocols</h2>
 
           {!protocols.length ? (
             <Spinner label="Loading protocols" />
           ) : (
-            <ul className="mt-4 divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+            <ul className="mt-4 divide-y divide-line">
               {protocols.map((protocol) => (
                 <li key={protocol.name} className="py-4 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[14px] font-medium">{protocol.name}</span>
                     <span
-                      className={`px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wider ${
-                        protocol.supported
-                          ? "bg-[#ecfdf5] text-[#065f46]"
-                          : "bg-[#fef2f2] text-[#991b1b]"
+                      className={`dg-badge ${
+                        protocol.supported ? "dg-badge-success" : "dg-badge-neutral"
                       }`}
                     >
                       {protocol.tagline}
@@ -711,7 +709,7 @@ export function Vpn() {
 
         {/* --- Add a configuration ------------------------------------------ */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Check a configuration</h2>
+          <h2 className="dg-card-title">Check a configuration</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Paste a WireGuard <code className="font-mono">.conf</code>, an OpenVPN <code className="font-mono">.ovpn</code>,
             or an Outline access key. Digital Guardian recognises which it is.
@@ -745,29 +743,29 @@ export function Vpn() {
           {parsed && (
             <div className="mt-4 space-y-3">
               {parsed.blocked && (
-                <div className="border-l-2 border-[#ef4444] bg-[#fef2f2] px-3.5 py-3 dark:bg-[#2a0f0f]">
-                  <div className="text-[13.5px] font-semibold text-[#991b1b]">
+                <div className="border-l-2 border-danger bg-danger-tint px-3.5 py-3">
+                  <div className="text-[13.5px] font-semibold text-danger-tint-ink">
                     {parsed.blocked.protocol === "pptp" ? "PPTP is not offered" : "Not supported"}
                   </div>
-                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#7f1d1d] dark:text-[#fca5a5]">
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-danger-tint-ink">
                     {parsed.blocked.reason}
                   </p>
                 </div>
               )}
 
               {parsed.ok && (
-                <div className="border-l-2 border-[#10b981] bg-[#ecfdf5] px-3.5 py-3 dark:bg-[#04231a]">
-                  <div className="text-[13.5px] font-semibold text-[#065f46]">This configuration will work</div>
-                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#065f46]">{parsed.summary}</p>
+                <div className="border-l-2 border-brand bg-brand-tint px-3.5 py-3">
+                  <div className="text-[13.5px] font-semibold text-brand-tint-ink">This configuration will work</div>
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-brand-tint-ink">{parsed.summary}</p>
                   {parsed.server && (
-                    <p className="mt-1 font-mono text-[11.5px] break-all text-[#047857]">{parsed.server}</p>
+                    <p className="mt-1 font-mono text-[11.5px] break-all text-brand">{parsed.server}</p>
                   )}
                 </div>
               )}
 
               {!parsed.ok && !parsed.blocked && (
-                <div className="border-l-2 border-[#ef4444] bg-[#fef2f2] px-3.5 py-3 dark:bg-[#2a0f0f]">
-                  <div className="text-[13.5px] font-semibold text-[#991b1b]">This will not connect as-is</div>
+                <div className="border-l-2 border-danger bg-danger-tint px-3.5 py-3">
+                  <div className="text-[13.5px] font-semibold text-danger-tint-ink">This will not connect as-is</div>
                 </div>
               )}
 
@@ -775,7 +773,7 @@ export function Vpn() {
                 <div
                   key={`${issue.message}-${index}`}
                   className={`border-l-2 pl-3.5 ${
-                    issue.severity === "error" ? "border-[#ef4444]" : "border-[#f59e0b]"
+                    issue.severity === "error" ? "border-danger" : "border-warn"
                   }`}
                 >
                   <div className="text-[13px] font-medium">{issue.message}</div>
@@ -788,7 +786,7 @@ export function Vpn() {
               ))}
 
               {parsed.ok && (
-                <div className="border-t border-[#eeece7] pt-4 dark:border-[#2a2926]">
+                <div className="border-t border-line pt-4">
                   <label htmlFor="vpn-label" className="dg-label">
                     Give it a name
                   </label>
@@ -814,7 +812,7 @@ export function Vpn() {
 
         {/* --- Stored profiles ---------------------------------------------- */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Saved configurations</h2>
+          <h2 className="dg-card-title">Saved configurations</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Encrypted with this computer&apos;s credential store, alongside your API keys.
           </p>
@@ -822,7 +820,7 @@ export function Vpn() {
           {profiles.length === 0 ? (
             <p className="dg-hint mt-3">Nothing saved yet.</p>
           ) : (
-            <ul className="mt-4 divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+            <ul className="mt-4 divide-y divide-line">
               {profiles.map((profile) => (
                 <li key={profile.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div className="min-w-0">

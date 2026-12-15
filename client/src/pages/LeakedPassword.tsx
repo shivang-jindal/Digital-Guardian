@@ -102,13 +102,13 @@ export function LeakedPassword() {
         {result && (
           <Card>
             <div
-              className={`border-l-4 px-4 py-3.5 ${
+              className={`border-l-2 px-4 py-3.5 ${
                 result.found
-                  ? "border-red-600 bg-red-50 dark:bg-red-950/50"
-                  : "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50"
+                  ? "border-danger bg-danger-tint"
+                  : "border-brand bg-brand-tint"
               }`}
             >
-              <h2 className="text-[15px] font-semibold text-ink">
+              <h2 className="dg-card-title">
                 {result.found ? "This password has appeared in a breach" : "Not found in any known breach"}
               </h2>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">

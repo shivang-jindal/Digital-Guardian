@@ -97,16 +97,16 @@ export function Dashboard({
           <Link
             key={`${q.to}-${i}`}
             to={q.to}
-            className="group relative bg-surface p-4 transition-colors hover:bg-brand-tint"
+            className="group relative bg-surface p-4 transition-colors hover:bg-brand-tint focus-visible:bg-brand-tint"
           >
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-[13.5px] font-medium transition-colors group-hover:text-brand-tint-ink">
+              <span className="text-[13.5px] font-medium transition-colors group-hover:text-brand-tint-ink group-focus-visible:text-brand-tint-ink">
                 {q.label}
               </span>
-              {/* Only appears on hover: these are links, and they should look it. */}
+              {/* Only appears on hover/focus: these are links, and they should look it. */}
               <span
                 aria-hidden="true"
-                className="translate-x-1 text-brand opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100"
+                className="translate-x-1 text-brand opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
               >
                 →
               </span>
@@ -136,12 +136,12 @@ export function Dashboard({
           <ul className="divide-y divide-line">
             {recent.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-                <span className="w-[68px] shrink-0 text-[10px] font-bold uppercase tracking-wider text-ink-4">
+                <span className="dg-badge dg-badge-neutral w-[76px] shrink-0 justify-center">
                   {a.module}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[13.5px]">{a.inputPreview}</span>
                 <RiskBadge level={a.riskLevel} label={a.riskLabel} />
-                <span className="w-16 shrink-0 text-right text-[11.5px] text-ink-4">
+                <span className="w-16 shrink-0 text-right text-[11.5px] tabular-nums text-ink-4">
                   {formatRelative(a.createdAt)}
                 </span>
               </li>

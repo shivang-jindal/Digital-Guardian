@@ -93,15 +93,23 @@ export function Vault() {
         )}
 
         {!loading && entries && entries.length > 0 && (
-          <Card>
+          <Card className="!p-0">
             <ul className="divide-y divide-line">
               {entries.map((entry) => (
-                <li key={entry.id} className="flex items-center justify-between gap-4 py-3">
-                  <div className="min-w-0">
+                <li
+                  key={entry.id}
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-sunk/60"
+                >
+                  <div className="min-w-0 flex-1">
                     <div className="truncate text-[13.5px] font-medium text-ink">{entry.title}</div>
-                    <div className="mt-0.5 text-[12px] text-ink-4">
-                      {entry.type === "note" ? "Note" : `File · ${entry.fileName ?? ""}`} ·{" "}
-                      {new Date(entry.updatedAt).toLocaleDateString()}
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px] text-ink-4">
+                      <span className="dg-badge dg-badge-neutral">
+                        {entry.type === "note" ? "Note" : "File"}
+                      </span>
+                      <span className="truncate">
+                        {entry.type === "file" && entry.fileName ? `${entry.fileName} · ` : ""}
+                        {new Date(entry.updatedAt).toLocaleDateString()}
+                      </span>
                     </div>
                   </div>
                   <div className="flex shrink-0 gap-2">

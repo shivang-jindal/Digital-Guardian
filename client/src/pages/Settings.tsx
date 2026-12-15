@@ -159,7 +159,14 @@ export function Settings({
     }
   }
 
-  if (loading && !settings) return <Spinner label="Loading settings" />;
+  if (loading && !settings) {
+    return (
+      <>
+        <PageHeader title="Settings" description="Preferences are stored locally and apply immediately." />
+        <Spinner label="Loading settings" />
+      </>
+    );
+  }
 
   return (
     <>
@@ -171,7 +178,7 @@ export function Settings({
 
         {/* Appearance */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Appearance</h2>
+          <h2 className="dg-card-title">Appearance</h2>
           <div className="mt-4">
             <label htmlFor="theme" className="dg-label">
               Theme
@@ -195,7 +202,7 @@ export function Settings({
 
         {/* Privacy */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Privacy</h2>
+          <h2 className="dg-card-title">Privacy</h2>
           <div className="mt-5 space-y-5">
             <div>
               <label htmlFor="retention" className="dg-label">
@@ -244,7 +251,7 @@ export function Settings({
 
         {/* Sign-in log */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Sign-in log</h2>
+          <h2 className="dg-card-title">Sign-in log</h2>
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Optionally record each sign-in to a Google Sheet. You create the Sheet and its Apps Script web app, then
             paste the HTTPS URL below. Only the event, time, email, a non-reversible install id and the app version
@@ -295,13 +302,13 @@ export function Settings({
 
         {/* Providers */}
         <Card>
-          <h2 className="text-[15px] font-semibold">External services</h2>
+          <h2 className="dg-card-title">External services</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Every service here is optional. Without them, local checks still run and the report tells you which checks
             were skipped.
           </p>
 
-          <ul className="mt-5 divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+          <ul className="mt-5 divide-y divide-line">
             {providers.map((p) => (
               <li key={p.provider} className="py-5 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -309,10 +316,8 @@ export function Settings({
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[14px] font-medium">{p.label}</span>
                       <span
-                        className={`px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wider ${
-                          p.configured
-                            ? "bg-[#ecfdf5] text-[#065f46]"
-                            : "bg-[#f5f5f4] text-[#57534e]"
+                        className={`dg-badge ${
+                          p.configured ? "dg-badge-success" : "dg-badge-neutral"
                         }`}
                       >
                         {p.configured ? "Configured" : "Not configured"}
@@ -377,7 +382,7 @@ export function Settings({
 
         {/* Data */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Your data</h2>
+          <h2 className="dg-card-title">Your data</h2>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button
               variant="secondary"
@@ -421,7 +426,7 @@ export function Settings({
 
         {/* Application */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Application</h2>
+          <h2 className="dg-card-title">Application</h2>
  <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">
             Version {status?.version ?? "—"} on {status ? `${status.platform} (${status.arch})` : "—"}. Automatic updates
             are not enabled in this release; reinstall to update.
@@ -452,13 +457,13 @@ function Toggle({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-1"
+        className="mt-1 h-4 w-4 shrink-0"
       />
-      <div>
-        <label htmlFor={id} className="text-[13.5px] font-medium">
+      <div className="min-w-0">
+        <label htmlFor={id} className="block cursor-pointer text-[13.5px] font-medium">
           {label}
         </label>
- <p className="mt-1 text-[12px] leading-relaxed text-ink-4">{hint}</p>
+        <p className="mt-1 text-[12px] leading-relaxed text-ink-4">{hint}</p>
       </div>
     </div>
   );

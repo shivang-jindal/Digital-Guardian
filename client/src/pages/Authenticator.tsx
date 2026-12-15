@@ -169,7 +169,7 @@ export function Authenticator() {
         {accounts && (
           <Card>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[15px] font-semibold">
+              <h2 className="dg-card-title">
                 Accounts ({accounts.length})
               </h2>
               <Button variant="secondary" onClick={() => void refresh()} loading={busy}>
@@ -203,7 +203,7 @@ export function Authenticator() {
 
                       <span
                         className={`font-mono text-2xl tabular-nums tracking-[0.2em] ${
-                          urgent ? "text-red-700 dark:text-red-400" : "text-ink"
+                          urgent ? "text-danger" : "text-ink"
                         }`}
                       >
                         {row?.code.code ?? "— — —"}
@@ -219,7 +219,7 @@ export function Authenticator() {
                         aria-valuenow={seconds}
                       >
                         <span
-                          className={`block h-full ${urgent ? "bg-red-600" : "bg-emerald-600"}`}
+                          className={`block h-full ${urgent ? "bg-danger" : "bg-brand"}`}
                           style={{ width: `${Math.max(0, (seconds / period) * 100)}%` }}
                         />
                       </span>
@@ -237,7 +237,7 @@ export function Authenticator() {
 
         {status?.available && (
           <Card>
-            <h2 className="text-[15px] font-semibold">Add an account</h2>
+            <h2 className="dg-card-title">Add an account</h2>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
               Paste the key from the service&apos;s setup screen, or the whole{" "}
               <code className="font-mono">otpauth://</code> line that a QR code contains - the
@@ -304,7 +304,7 @@ export function Authenticator() {
         )}
 
         <Card>
-          <h2 className="text-[15px] font-semibold">What this is and is not</h2>
+          <h2 className="dg-card-title">What this is and is not</h2>
           <ul className="mt-3 space-y-2">
             <li className="flex gap-2.5 text-[12.5px] leading-relaxed text-ink-3">
               <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 bg-ink-4" />

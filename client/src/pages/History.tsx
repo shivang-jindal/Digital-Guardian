@@ -117,6 +117,25 @@ export function History() {
             />
           </div>
         </div>
+
+        {(module || risk || query) && (
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
+            <span className="text-[12px] text-ink-4">
+              Filters are applied to the list below.
+            </span>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setModule("");
+                setRisk("");
+                setQuery("");
+                setPage(1);
+              }}
+            >
+              Clear filters
+            </Button>
+          </div>
+        )}
       </Card>
 
       {error && <ErrorBanner message={error} onRetry={load} />}
@@ -126,16 +145,34 @@ export function History() {
         <EmptyState
           title="Nothing matches"
           body="No analyses match these filters. Clear them, or run a new check from the Detect, Verify, Protect or Moderate pages."
+          action={
+            module || risk || query ? (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setModule("");
+                  setRisk("");
+                  setQuery("");
+                  setPage(1);
+                }}
+              >
+                Clear filters
+              </Button>
+            ) : undefined
+          }
         />
       )}
 
       {!loading && items.length > 0 && (
         <>
           <Card className="!p-0">
-            <ul className="divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+            <ul className="divide-y divide-line">
               {items.map((a) => (
-                <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
- <span className="w-[68px] shrink-0 text-[10px] font-bold uppercase tracking-wider text-ink-4">
+                <li
+                  key={a.id}
+                  className="flex flex-wrap items-center gap-3 px-5 py-3 transition-colors hover:bg-sunk/60"
+                >
+                  <span className="dg-badge dg-badge-neutral w-[76px] shrink-0 justify-center">
                     {a.module}
                   </span>
                   <button
@@ -152,7 +189,7 @@ export function History() {
                     {a.inputPreview}
                   </button>
                   <RiskBadge level={a.riskLevel} label={a.riskLabel} />
- <span className="w-16 shrink-0 text-right text-[11.5px] text-ink-4">
+                  <span className="w-16 shrink-0 text-right text-[11.5px] tabular-nums text-ink-4">
                     {formatRelative(a.createdAt)}
                   </span>
                   <Button
@@ -174,11 +211,11 @@ export function History() {
           </Card>
 
           {totalPages > 1 && (
-            <div className="mt-5 flex items-center justify-between text-[13px]">
+            <div className="mt-5 flex items-center justify-between gap-3 text-[13px]">
               <Button variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
                 Previous
               </Button>
- <span className="text-ink-4">
+              <span className="text-ink-4">
                 Page {page} of {totalPages} · {total} total
               </span>
               <Button variant="secondary" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>

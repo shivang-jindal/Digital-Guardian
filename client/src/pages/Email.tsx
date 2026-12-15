@@ -13,31 +13,32 @@
 
 import { useState } from "react";
 import { Button, Card, ErrorBanner, NoticeBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
+import { SeverityBadge } from "../components/RiskBadge";
 import { api } from "../lib/api";
 import type { AuthVerdict, EmailAnalysis } from "@nalorel/shared";
 
 const VERDICT_STYLE: Record<AuthVerdict, string> = {
-  pass: "bg-[#ecfdf5] text-[#065f46]",
-  fail: "bg-[#fef2f2] text-[#991b1b]",
-  softfail: "bg-[#fffbeb] text-[#92400e]",
-  neutral: "bg-[#f5f5f4] text-[#57534e]",
-  none: "bg-[#f5f5f4] text-[#57534e]",
-  tlderror: "bg-[#fffbeb] text-[#92400e]",
-  unknown: "bg-[#f5f5f4] text-[#57534e]",
+  pass: "bg-brand-tint text-brand-tint-ink",
+  fail: "bg-danger-tint text-danger-tint-ink",
+  softfail: "bg-warn-tint text-warn-tint-ink",
+  neutral: "bg-sunk text-ink-3",
+  none: "bg-sunk text-ink-3",
+  tlderror: "bg-warn-tint text-warn-tint-ink",
+  unknown: "bg-sunk text-ink-3",
 };
 
-const ASSESSMENT: Record<EmailAnalysis["assessment"], { label: string; tone: string }> = {
-  high_risk: { label: "Treat as an attack", tone: "bg-[#fef2f2] text-[#991b1b] border-[#fecaca]" },
-  suspicious: { label: "Be careful", tone: "bg-[#fffbeb] text-[#92400e] border-[#fde68a]" },
-  no_obvious_triggers: { label: "Nothing obvious", tone: "bg-[#f5f5f4] text-[#57534e] border-[#e7e5e0]" },
-  inconclusive: { label: "Not enough to tell", tone: "bg-[#f5f5f4] text-[#57534e] border-[#e7e5e0]" },
+const ASSESSMENT: Record<EmailAnalysis["assessment"], { label: string; badge: string; rule: string }> = {
+  high_risk: { label: "Treat as an attack", badge: "dg-badge-danger", rule: "border-danger bg-danger-tint" },
+  suspicious: { label: "Be careful", badge: "dg-badge-warn", rule: "border-warn bg-warn-tint" },
+  no_obvious_triggers: { label: "Nothing obvious", badge: "dg-badge-neutral", rule: "border-line bg-sunk" },
+  inconclusive: { label: "Not enough to tell", badge: "dg-badge-neutral", rule: "border-line bg-sunk" },
 };
 
 const SEVERITY_BORDER: Record<string, string> = {
-  high: "border-l-[#ef4444]",
-  medium: "border-l-[#f59e0b]",
- low: "border-l-ink-4",
- info: "border-l-ink-4",
+  high: "border-l-danger",
+  medium: "border-l-warn",
+  low: "border-l-ink-4",
+  info: "border-l-ink-4",
 };
 
 export function Email() {
@@ -151,13 +152,13 @@ export function Email() {
         {result && assessment && (
           <>
             <Card>
-              <div className={`border-l-4 px-4 py-3.5 ${assessment.tone.replace("bg-", "border-")}`}>
+              <div className={`border-l-2 px-4 py-3.5 ${assessment.rule}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className={`px-2 py-[3px] text-[10px] font-bold uppercase tracking-wider ${assessment.tone}`}>
+                  <span className={`dg-badge ${assessment.badge}`}>
                     {assessment.label}
                   </span>
                 </div>
-                <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#44403c] dark:text-[#d6d3d1]">
+                <p className="mt-2.5 text-[13.5px] leading-relaxed text-ink-2">
                   {result.summary}
                 </p>
               </div>
@@ -165,8 +166,8 @@ export function Email() {
 
             {/* --- Headers ------------------------------------------------ */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Who it really came from</h2>
-              <dl className="mt-4 divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+              <h2 className="dg-card-title">Who it really came from</h2>
+              <dl className="mt-4 divide-y divide-line">
                 {[
                   ["Claims to be from", result.headers.from],
                   ["Actual sender address", result.headers.fromAddress],
@@ -192,7 +193,7 @@ export function Email() {
 
             {/* --- Authentication ----------------------------------------- */}
             <Card>
-              <h2 className="text-[15px] font-semibold">Sender verification</h2>
+              <h2 className="dg-card-title">Sender verification</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                 These results come from the receiving mail server, not from anything the sender wrote. A failure here is
                 evidence; a pass means the sender is who they claim, not that the message is safe.
@@ -205,7 +206,7 @@ export function Email() {
               ) : (
                 <ul className="mt-4 space-y-3">
                   {result.authentication.map((auth) => (
-                    <li key={auth.mechanism} className="border-l-2 border-[#e7e5e0] pl-3.5 dark:border-[#2a2926]">
+                    <li key={auth.mechanism} className="border-l-2 border-line pl-3.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[13.5px] font-medium uppercase">{auth.mechanism}</span>
                         <span
@@ -226,7 +227,7 @@ export function Email() {
             {/* --- Signals ------------------------------------------------- */}
             {signals.length > 0 && (
               <Card>
-                <h2 className="text-[15px] font-semibold">
+                <h2 className="dg-card-title">
                   What is wrong ({signals.length})
                 </h2>
                 <ul className="mt-4 space-y-4">
@@ -237,9 +238,7 @@ export function Email() {
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[13.5px] font-medium">{signal.title}</span>
- <span className="bg-[#f5f5f4] px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wider text-ink-3 dark:bg-[#2a2926]">
-                          {signal.severity}
-                        </span>
+                        <SeverityBadge severity={signal.severity} />
                       </div>
  <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
                         {signal.explanation}
@@ -248,7 +247,7 @@ export function Email() {
  <p className="mt-1.5 break-all font-mono text-[11.5px] text-ink-4">{signal.evidence}</p>
                       )}
                       {signal.recommendedAction && (
-                        <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#44403c] dark:text-[#d6d3d1]">
+                        <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-2">
                           <span className="font-medium">What to do: </span>
                           {signal.recommendedAction}
                         </p>
@@ -262,21 +261,21 @@ export function Email() {
             {/* --- Attachments --------------------------------------------- */}
             {result.attachments.length > 0 && (
               <Card>
-                <h2 className="text-[15px] font-semibold">
+                <h2 className="dg-card-title">
                   Attachments ({result.attachments.length})
                 </h2>
-                <ul className="mt-4 divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+                <ul className="mt-4 divide-y divide-line">
                   {result.attachments.map((attachment) => (
                     <li key={attachment.filename} className="py-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="break-all font-mono text-[12px]">{attachment.filename}</span>
                         {attachment.executable && (
-                          <span className="bg-[#fef2f2] px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wider text-[#991b1b]">
+                          <span className="dg-badge dg-badge-danger">
                             Can run code
                           </span>
                         )}
                         {attachment.doubleExtension && (
-                          <span className="bg-[#fef2f2] px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wider text-[#991b1b]">
+                          <span className="dg-badge dg-badge-danger">
                             Disguised
                           </span>
                         )}
@@ -297,10 +296,10 @@ export function Email() {
             {/* --- Actions -------------------------------------------------- */}
             {result.recommendedActions.length > 0 && (
               <Card>
-                <h2 className="text-[15px] font-semibold">What to do</h2>
+                <h2 className="dg-card-title">What to do</h2>
                 <ul className="mt-4 space-y-2">
                   {result.recommendedActions.map((action) => (
-                    <li key={action} className="flex gap-2.5 text-[13.5px] leading-relaxed text-[#44403c] dark:text-[#d6d3d1]">
+                    <li key={action} className="flex gap-2.5 text-[13.5px] leading-relaxed text-ink-2">
                       <span aria-hidden className="mt-[7px] h-1 w-1 shrink-0 bg-brand-fill" />
                       {action}
                     </li>
@@ -311,10 +310,10 @@ export function Email() {
 
             {context.length > 0 && (
               <Card>
-                <h2 className="text-[15px] font-semibold">Also worth knowing</h2>
+                <h2 className="dg-card-title">Also worth knowing</h2>
                 <ul className="mt-4 space-y-3">
                   {context.map((signal) => (
-                    <li key={signal.id} className="border-l-2 border-[#e7e5e0] pl-3.5 dark:border-[#2a2926]">
+                    <li key={signal.id} className="border-l-2 border-line pl-3.5">
                       <div className="text-[13px] font-medium">{signal.title}</div>
  <p className="mt-1 text-[12.5px] leading-relaxed text-ink-4">
                         {signal.explanation}
@@ -337,7 +336,7 @@ export function Email() {
 
             {result.limitations.length > 0 && (
               <Card>
-                <h2 className="text-[15px] font-semibold">Limits of this check</h2>
+                <h2 className="dg-card-title">Limits of this check</h2>
  <ul className="mt-3 space-y-1.5 text-[12.5px] leading-relaxed text-ink-4">
                   {result.limitations.map((limitation) => (
                     <li key={limitation}>— {limitation}</li>

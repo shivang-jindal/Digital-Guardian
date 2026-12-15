@@ -134,7 +134,7 @@ export function Protection() {
         {notice && <NoticeBanner>{notice}</NoticeBanner>}
 
         <Card>
-          <h2 className="text-[15px] font-semibold">Scan a page</h2>
+          <h2 className="dg-card-title">Scan a page</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Digital Guardian fetches the page through its guarded fetcher, lists every third-party request it makes, and removes
             the ones that are advertising or tracking.
@@ -174,7 +174,7 @@ export function Protection() {
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <h2 className="truncate text-[15px] font-semibold">{page.report.pageHost || url}</h2>
+                  <h2 className="dg-card-title truncate">{page.report.pageHost || url}</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                     {page.report.blockedCount === 0 ? (
                       page.report.trackersPresent ? (
@@ -192,8 +192,8 @@ export function Protection() {
                   </p>
                 </div>
                 <span
-                  className={`px-2 py-[3px] text-[10px] font-bold uppercase tracking-wider ${
-                    page.report.blockedCount > 0 ? "bg-[#ecfdf5] text-[#065f46]" : "bg-[#f5f5f4] text-[#57534e]"
+                  className={`dg-badge ${
+                    page.report.blockedCount > 0 ? "dg-badge-success" : "dg-badge-neutral"
                   }`}
                 >
                   {page.report.blockedCount} removed
@@ -201,7 +201,7 @@ export function Protection() {
               </div>
 
               {page.report.limitations.length > 0 && (
-                <ul className="mt-4 space-y-1.5 border-l-2 border-[#fcd34d] bg-[#fffbeb] py-2.5 pl-3.5 pr-3 text-[12.5px] leading-relaxed text-[#92400e] dark:bg-[#2a1f0a] dark:text-[#fcd34d]">
+                <ul className="mt-4 space-y-1.5 border-l-2 border-warn bg-warn-tint py-2.5 pl-3.5 pr-3 text-[12.5px] leading-relaxed text-warn-tint-ink">
                   {page.report.limitations.map((limitation) => (
                     <li key={limitation}>{limitation}</li>
                   ))}
@@ -211,14 +211,14 @@ export function Protection() {
 
             {blocked.length > 0 && (
               <Card>
-                <h2 className="text-[15px] font-semibold">Removed</h2>
-                <ul className="mt-4 divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+                <h2 className="dg-card-title">Removed</h2>
+                <ul className="mt-4 divide-y divide-line">
                   {blocked.map((request) => (
                     <li key={request.url} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
                       <span className="min-w-0 break-all font-mono text-[12px]">{request.host}</span>
                       <span className="flex shrink-0 items-center gap-2">
                         {request.category && (
- <span className="bg-[#f5f5f4] px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wider text-ink-3 dark:bg-[#2a2926]">
+                          <span className="dg-badge dg-badge-neutral">
                             {CATEGORY_LABEL[request.category]}
                           </span>
                         )}
@@ -232,12 +232,12 @@ export function Protection() {
 
             {allowed.length > 0 && (
               <Card>
-                <h2 className="text-[15px] font-semibold">Left in place</h2>
+                <h2 className="dg-card-title">Left in place</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                   Third-party requests that were not blocked. These are either first-party services or content the page
                   needs to display properly.
                 </p>
-                <ul className="mt-4 divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+                <ul className="mt-4 divide-y divide-line">
                   {allowed.map((request) => (
                     <li key={request.url} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
                       <span className="min-w-0 break-all font-mono text-[12px]">{request.host}</span>
@@ -250,11 +250,11 @@ export function Protection() {
 
             {page.text && (
               <Card>
-                <h2 className="text-[15px] font-semibold">Page text after removal</h2>
+                <h2 className="dg-card-title">Page text after removal</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                   Derived from the cleaned document, so text belonging to something removed cannot appear here.
                 </p>
-                <pre className="mt-4 max-h-96 overflow-auto whitespace-pre-wrap border border-[#e7e5e0] bg-[#faf9f7] p-4 font-mono text-[12px] leading-relaxed text-[#44403c] dark:border-[#2a2926] dark:bg-[#1c1b19] dark:text-[#d6d3d1]">
+                <pre className="mt-4 max-h-96 overflow-auto whitespace-pre-wrap border border-line bg-sunk p-4 font-mono text-[12px] leading-relaxed text-ink-2">
                   {page.text.slice(0, 4000)}
                 </pre>
                 {page.text.length > 4000 && (
@@ -266,7 +266,7 @@ export function Protection() {
         )}
 
         <Card>
-          <h2 className="text-[15px] font-semibold">Block it everywhere</h2>
+          <h2 className="dg-card-title">Block it everywhere</h2>
  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             The scan above only affects pages Digital Guardian reads. The system filter blocks the same requests in Chrome,
             Firefox and everything else on this machine, by adding them to the hosts file.
@@ -276,7 +276,7 @@ export function Protection() {
             <Spinner label="Checking the system filter" />
           ) : (
             <>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-[#e7e5e0] px-4 py-3.5 dark:border-[#2a2926]">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-line px-4 py-3.5">
                 <div>
                   <div className="text-[13.5px] font-medium">
                     {system.installed ? "Installed" : "Not installed"}
@@ -300,7 +300,7 @@ export function Protection() {
               </div>
 
               {!system.canInstall && system.blockedReason && (
-                <p className="mt-3 border-l-2 border-[#fcd34d] bg-[#fffbeb] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#92400e] dark:bg-[#2a1f0a] dark:text-[#fcd34d]">
+                <p className="dg-callout-warn mt-3">
                   {system.blockedReason}
                 </p>
               )}
@@ -310,7 +310,7 @@ export function Protection() {
               </p>
 
               {/* The honest check: does it actually work right now? */}
-              <div className="mt-4 border border-[#e7e5e0] px-4 py-3.5 dark:border-[#2a2926]">
+              <div className="mt-4 border border-line px-4 py-3.5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="text-[13.5px] font-medium">Is it actually working?</div>
@@ -327,20 +327,20 @@ export function Protection() {
                   <div
                     className={`mt-3.5 border-l-2 pl-3.5 ${
                       selfTest.verdict === "blocking"
-                        ? "border-[#10b981] bg-[#ecfdf5]"
+                        ? "border-brand bg-brand-tint"
                         : selfTest.verdict === "not-blocking"
-                          ? "border-[#ef4444] bg-[#fef2f2]"
-                          : "border-[#fcd34d] bg-[#fffbeb]"
+                          ? "border-danger bg-danger-tint"
+                          : "border-warn bg-warn-tint"
                     }`}
                   >
                     <div className="px-3.5 py-2.5">
                       <div
                         className={`text-[12.5px] font-semibold ${
                           selfTest.verdict === "blocking"
-                            ? "text-[#065f46]"
+                            ? "text-brand-tint-ink"
                             : selfTest.verdict === "not-blocking"
-                              ? "text-[#991b1b]"
-                              : "text-[#92400e]"
+                              ? "text-danger-tint-ink"
+                              : "text-warn-tint-ink"
                         }`}
                       >
                         {selfTest.verdict === "blocking"
@@ -351,7 +351,7 @@ export function Protection() {
                               ? "No filter installed"
                               : "Inconclusive"}
                       </div>
-                      <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#44403c] dark:text-[#d6d3d1]">
+                      <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-2">
                         {selfTest.explanation}
                       </p>
                       {selfTest.remedy && (

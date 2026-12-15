@@ -3,6 +3,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import type { AnalysisDetailView, ReportView } from "../lib/api";
 import { Button, Card, EmptyState, ErrorBanner, Modal, NoticeBanner, PageHeader, Spinner } from "../components/ui";
@@ -69,19 +70,28 @@ export function Reports() {
       {!loading && reports.length === 0 && (
         <EmptyState
           title="No saved reports"
-          body="Run an analysis and choose &quot;Save as report&quot; to keep a named copy you can export later."
+          body='Run an analysis and choose "Save as report" to keep a named copy you can export later.'
+          action={
+            <Link to="/detect">
+              <Button>Run a check</Button>
+            </Link>
+          }
         />
       )}
 
       {reports.length > 0 && (
         <Card className="!p-0">
-          <ul className="divide-y divide-[#eeece7] dark:divide-[#2a2926]">
+          <ul className="divide-y divide-line">
             {reports.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+              <li
+                key={r.id}
+                className="flex flex-wrap items-center gap-3 px-5 py-3.5 transition-colors hover:bg-sunk/60"
+              >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13.5px] font-medium">{r.title}</p>
- <p className="mt-0.5 text-[11.5px] uppercase tracking-wider text-ink-4">
-                    {r.module} · {formatRelative(r.createdAt)}
+                  <p className="mt-0.5 flex items-center gap-2 text-[11px] uppercase tracking-wider text-ink-4">
+                    <span className="dg-badge dg-badge-neutral">{r.module}</span>
+                    <span className="tabular-nums">{formatRelative(r.createdAt)}</span>
                   </p>
                 </div>
                 <Button variant="secondary" onClick={() => openReport(r.id)}>

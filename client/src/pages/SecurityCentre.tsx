@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Card, ErrorBanner, Metric, NoticeBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
+import { SeverityBadge } from "../components/RiskBadge";
 import { api } from "../lib/api";
 import type {
   FirewallStatus,
@@ -52,13 +53,13 @@ const EMPTY: CentreData = {
 
 /** Colour a real state only; null/unknown stays neutral. */
 function tone(ok: boolean | null): string {
-  if (ok === null) return "bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300";
-  return ok ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300";
+  if (ok === null) return "dg-badge-neutral";
+  return ok ? "dg-badge-success" : "dg-badge-warn";
 }
 
 function State({ value }: { value: boolean | null }) {
   return (
-    <span className={`px-1.5 py-[2px] text-[10px] font-bold uppercase tracking-wide ${tone(value)}`}>
+    <span className={`dg-badge ${tone(value)}`}>
       {value === null ? "unknown" : value ? "on" : "off"}
     </span>
   );
@@ -165,7 +166,7 @@ export function SecurityCentre() {
 
         {/* 1. Posture */}
         <Card>
-          <h2 className="text-[15px] font-semibold">System security posture</h2>
+          <h2 className="dg-card-title">System security posture</h2>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <Metric label="Secure Boot" value={startupOn ? startupOn.status : "unavailable"} hint="firmware check" />
             <Metric label="Drive encryption" value={encryption ? encryption.status : "unavailable"} hint="BitLocker" />
@@ -183,7 +184,7 @@ export function SecurityCentre() {
 
         {/* 2. Firewall */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Firewall</h2>
+          <h2 className="dg-card-title">Firewall</h2>
           {data.firewall ? (
             <>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -207,7 +208,7 @@ export function SecurityCentre() {
 
         {/* 3. OS protection */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Operating-system protection</h2>
+          <h2 className="dg-card-title">Operating-system protection</h2>
           {data.av ? (
             <>
               <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -224,7 +225,7 @@ export function SecurityCentre() {
 
         {/* 4. Startup audit */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Startup application audit</h2>
+          <h2 className="dg-card-title">Startup application audit</h2>
           {data.startup ? (
             <>
               <p className="mt-1 text-[13px] text-ink-3">
@@ -240,7 +241,7 @@ export function SecurityCentre() {
                     <li key={f.id} className="py-2.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[13px] font-medium text-ink">{f.title}</span>
-                        <span className="px-1.5 py-[2px] text-[10px] font-bold uppercase tracking-wide bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">{f.severity}</span>
+                        <SeverityBadge severity={f.severity} />
                       </div>
                       <p className="mt-1 text-[12px] text-ink-3">{f.detail}</p>
                       {f.recommendedAction && <p className="mt-1 text-[11.5px] text-ink-4">Recommended: {f.recommendedAction}</p>}
@@ -255,7 +256,7 @@ export function SecurityCentre() {
 
         {/* 5. File protection */}
         <Card>
-          <h2 className="text-[15px] font-semibold">File protection</h2>
+          <h2 className="dg-card-title">File protection</h2>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <Metric label="Our engine" value={data.scan ? data.scan.signatureCount : "—"} hint="signatures loaded" />
             <Metric label="File shield" value={data.shield?.running ? "active" : data.shield ? "stopped" : "unavailable"} hint={`${data.shield?.watchedPaths.length ?? 0} folders`} />
@@ -268,7 +269,7 @@ export function SecurityCentre() {
 
         {/* 6. Suspicious activity */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Suspicious activity notifications</h2>
+          <h2 className="dg-card-title">Suspicious activity notifications</h2>
           {flags.length === 0 && (data.av?.protectionEvents.length ?? 0) === 0 ? (
             <p className="mt-2 text-[13px] text-ink-4">No events recorded by any monitor.</p>
           ) : (
@@ -291,7 +292,7 @@ export function SecurityCentre() {
 
         {/* 7. Browser protection */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Browser protection</h2>
+          <h2 className="dg-card-title">Browser protection</h2>
           {data.browsers ? (
             <>
               <p className="mt-1 text-[13px] text-ink-3">Audited {new Date(data.browsers.checkedAt).toLocaleString()}. The companion AdBlock extension is managed separately in Chrome.</p>
@@ -315,7 +316,7 @@ export function SecurityCentre() {
 
         {/* 8. History */}
         <Card>
-          <h2 className="text-[15px] font-semibold">Security history</h2>
+          <h2 className="dg-card-title">Security history</h2>
           {data.threats?.available ? (
             data.threats.records.length === 0 ? (
               <p className="mt-2 text-[13px] text-ink-4">The OS engine reports no detections in its history.</p>

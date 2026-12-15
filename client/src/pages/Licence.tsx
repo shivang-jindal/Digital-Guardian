@@ -81,7 +81,7 @@ export function Licence() {
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-[15px] font-semibold">
+                  <h2 className="dg-card-title">
                     {isPaid ? "Paid tier active" : "Free tier"}
                   </h2>
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
@@ -90,13 +90,13 @@ export function Licence() {
                       : "Every original feature is available in full, with no limit on how many analyses you run. Premium tools are optional and gated behind the paid tier."}
                   </p>
                 </div>
-                <span className="bg-[#ecfdf5] px-2 py-[3px] text-[10px] font-bold uppercase tracking-wider text-[#065f46]">
+                <span className="dg-badge dg-badge-success">
                   {isPaid ? "Paid" : "Free"}
                 </span>
               </div>
 
               {!status.active && (
-                <p className="mt-4 border-l-2 border-[#fcd34d] bg-[#fffbeb] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#92400e] dark:bg-[#2a1f0a] dark:text-[#fcd34d]">
+                <p className="dg-callout-warn mt-4">
                   This build reports that access is restricted. That should not be possible - the free tier never
                   locks anybody out. Please report it, because it means something is wrong with this installation.
                 </p>
@@ -107,7 +107,7 @@ export function Licence() {
               )}
 
               {status.simulation && status.couponCode && (
-                <p className="mt-4 border-l-2 border-brand-fill bg-brand-tint px-3.5 py-2.5 text-[12.5px] leading-relaxed text-brand-tint-ink">
+                <p className="mt-4 border-l-2 border-brand bg-brand-tint px-3.5 py-2.5 text-[12.5px] leading-relaxed text-brand-tint-ink">
                   Paid tier activated by coupon <strong>{status.couponCode}</strong> (simulation). No payment was
                   taken - this behaves exactly like a paid activation.
                 </p>
@@ -116,7 +116,7 @@ export function Licence() {
 
             {!isPaid && (
               <Card>
-                <h2 className="text-[15px] font-semibold">Redeem a code</h2>
+                <h2 className="dg-card-title">Redeem a code</h2>
                 <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                   Have a code for the paid tier? Enter it below. Payment is not wired up yet, so codes activate a
                   simulated paid tier - the premium features unlock exactly as they would with a real purchase.
@@ -145,7 +145,7 @@ export function Licence() {
             )}
 
             <Card>
-              <h2 className="text-[15px] font-semibold">What the paid tier adds</h2>
+              <h2 className="dg-card-title">What the paid tier adds</h2>
               <ul className="mt-4 space-y-2.5 text-[13.5px] leading-relaxed text-ink-3">
                 {PAID_FEATURES.map((f) => (
                   <li key={f}>{f}</li>
@@ -154,7 +154,7 @@ export function Licence() {
             </Card>
 
             <Card>
-              <h2 className="text-[15px] font-semibold">What this means</h2>
+              <h2 className="dg-card-title">What this means</h2>
               <ul className="mt-4 space-y-2.5 text-[13.5px] leading-relaxed text-ink-3">
                 <li>No trial, so nothing expires and no countdown is running on the free tier.</li>
                 <li>
@@ -170,7 +170,7 @@ export function Licence() {
             </Card>
 
             <Card>
-              <h2 className="text-[15px] font-semibold">Reinstalling</h2>
+              <h2 className="dg-card-title">Reinstalling</h2>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                 Install it on as many machines as you like, and keep your analyses in their own data folder - use
                 <strong> Settings → Your data</strong> to export or clear them.
