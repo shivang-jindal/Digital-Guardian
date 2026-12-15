@@ -1,0 +1,203 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Digital Guardian's visual language.
+ *
+ * Black and green, matched to the knot mark: the dark theme is a near-black
+ * field with the mark's own #22C55E green as the accent; the light theme keeps
+ * the same green at a darker, readable value on a green-tinted white canvas.
+ * Restrained is not the same as sterile - the spacing scale is generous and the
+ * type is set for reading long reports, which is what people actually do here.
+ *
+ * THE PALETTE LIVES HERE, AS CUSTOM PROPERTIES.
+ *
+ * `tailwind.config.js` exposes these as `bg-surface`, `text-ink-3`,
+ * `border-line` and so on, so both halves of a colour pair sit next to each
+ * other instead of being carried around as unrelated literals on every call
+ * site.
+ *
+ * Motion is removed entirely under `prefers-reduced-motion`. Nothing in this
+ * interface animates for meaning, so honouring the preference costs nothing.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Values are space-separated RGB triplets, not hex, because the Tailwind
+ * config composes them as `rgb(var(--page) / <alpha-value>)`. That is what
+ * keeps `bg-brand/10` working - a plain `var()` cannot be given an alpha
+ * channel, and the modifier would fail without ever warning.
+ *
+ * Split the accent by ROLE, not by hue. `--brand` acts on a neutral ground
+ * (a link, an icon, a left rule) and has to become light in dark mode to stay
+ * readable. `--brand-fill` is the accent as a solid block with white text on
+ * it, and stays dark in both. One variable doing both jobs is how an accent
+ * quietly goes invisible.
+ */
+:root {
+  color-scheme: light;
+
+  /* Canvas down to structure. */
+  --page: 246 250 247; /* green-tinted white */
+  --surface: 255 255 255;
+  --chrome: 240 246 241; /* sidebar a step darker than the page. white
+                            panels still read as the brightest surface. */
+  --sunk: 243 249 245; /* recessed wells, code, quoted text */
+  --line: 219 232 222; /* hairline */
+  --rule: 188 212 194; /* a boundary you are meant to notice */
+
+  /* Ink, in reading order. */
+  --ink: 10 24 16;
+  --ink-2: 37 55 43;
+  --ink-3: 57 77 64;
+  /* Green-tinted ink. Every step clears 4.5:1 on the tinted canvas. */
+  --ink-4: 81 101 88;
+  --ink-5: 137 156 143;
+
+  /* The one accent, darkened to read on white. */
+  --brand: 21 128 61; /* green-700: 5.0:1 on white */
+  --brand-fill: 21 128 61; /* green-700: white at 5.0:1 */
+  --brand-fill-hover: 22 101 52; /* green-800 */
+  --brand-tint: 240 253 244; /* green-50 */
+  --brand-tint-ink: 22 101 52; /* green-800, legible on the tint */
+  --brand-tint-line: 187 247 208; /* green-200 */
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* The mark's black field, stepped slightly for depth. */
+  --page: 5 9 6;
+  --surface: 11 17 12;
+  --chrome: 8 13 9;
+  --sunk: 16 24 18;
+  --line: 27 41 31;
+  --rule: 41 59 46;
+
+  --ink: 239 250 242;
+  --ink-2: 209 229 214;
+  --ink-3: 164 190 171;
+  /* Green-tinted secondary ink, clear of 4.5:1 on the near-black canvas. */
+  --ink-4: 131 156 138;
+  --ink-5: 100 124 106;
+
+  /* The mark's own green: 8.8:1 on the near-black canvas. */
+  --brand: 34 197 94; /* #22C55E */
+  /* A solid fill stays deep green so white text keeps 5.0:1 in both themes. */
+  --brand-fill: 21 128 61; /* green-700 */
+  --brand-fill-hover: 22 101 52; /* green-800: darker reads as "pressed" */
+  --brand-tint: 10 40 22;
+  --brand-tint-ink: 134 239 172; /* green-300 */
+  --brand-tint-line: 22 78 40;
+}
+
+@layer base {
+  /*
+   * Rectangular boxes only. A security interface should look like a panel of
+   * instruments, not a consumer app: every container, control and badge is a
+   * square-cornered box with a hairline boundary. This is enforced globally so
+   * a future component cannot quietly reintroduce rounded chrome. SVG artwork
+   * is unaffected - the mark's circular core is geometry, not a CSS corner.
+   */
+  *,
+  *::before,
+  *::after {
+    border-radius: 0 !important;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-page text-ink antialiased;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /*
+   * Focus is never removed without a replacement: the ring is the only thing
+   * telling a keyboard user where they are. `--ring-offset` tracks the surface
+   * behind it so the ring does not appear to float a pixel above the page.
+   */
+  :root {
+    --ring-offset: rgb(var(--page));
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand ring-offset-2;
+    --tw-ring-offset-color: var(--ring-offset);
+  }
+
+  ::selection {
+    @apply bg-brand/20;
+  }
+
+  /* Long reports are read, not skimmed. */
+  h1,
+  h2,
+  h3 {
+    @apply tracking-[-0.011em];
+  }
+}
+
+@layer components {
+  /*
+   * Cards use a hairline border rather than a shadow. A shadow suggests the
+   * card floats above the page; a border suggests it is a boundary on the page,
+   * which is what it actually is.
+   */
+  .dg-card {
+    @apply border border-line bg-surface p-6;
+  }
+
+  .dg-input {
+    @apply w-full border border-rule bg-surface px-3 py-2 text-sm text-ink
+           transition-colors placeholder:text-ink-4
+           focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand;
+  }
+
+  .dg-label {
+    @apply mb-1.5 block text-[13px] font-medium text-ink-2;
+  }
+
+  .dg-hint {
+    @apply mt-1.5 text-xs leading-relaxed text-ink-4;
+  }
+
+  /*
+   * Section eyebrow: the small uppercase label that heads a run of related
+   * content. The short accent rule in front of it is the cheapest way to
+   * introduce the accent at a size where it reads as structure rather than
+   * decoration, and it gives the page a vertical rhythm to hang off.
+   */
+  .dg-eyebrow {
+    @apply mb-3 flex items-center gap-2.5 text-[11px] font-semibold uppercase
+           tracking-[0.09em] text-ink-4;
+  }
+
+  .dg-eyebrow::before {
+    content: "";
+    @apply h-3 w-[3px] shrink-0 bg-brand-fill;
+  }
+
+  /*
+   * A recessed surface: quoted text, source excerpts, file paths. Inset rather
+   * than elevated, because these are things the page is showing you, not things
+   * the page is offering you.
+   */
+  .dg-well {
+    @apply border border-line bg-sunk px-3.5 py-3 text-[13px] leading-relaxed;
+  }
+}

@@ -1,0 +1,165 @@
+# Continuous integration for Digital Guardian.
+#
+# Two jobs: verify (typecheck + tests + build) runs on every push; package runs
+# per platform because DMG and AppImage cannot be cross-compiled from the wrong
+# operating system.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Typecheck, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # electron-builder resolves `electron` relative to the application
+      # directory, but npm workspaces hoist it to the repository root. Without
+      # this link the packaging jobs fail with "Cannot compute electron version".
+      - name: Link electron into the app workspace
+        run: |
+          mkdir -p electron/node_modules
+          ln -sfn ../../node_modules/electron electron/node_modules/electron
+
+      - run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      - run: npm run build
+
+      # The renderer bundle ships to users. Failing here is cheaper than
+      # discovering an embedded key after a release.
+      - name: Check the packaged surface for secrets
+        run: |
+          if grep -rIl --exclude-dir=node_modules -E 'sk-[A-Za-z0-9]{20,}|BEGIN (RSA |EC )?PRIVATE KEY|whsec_[A-Za-z0-9]{16,}' electron/dist; then
+            echo "::error::A credential-shaped string was found in the build output."
+            exit 1
+          fi
+          echo "No credential-shaped strings in the build output."
+
+      # Digital Guardian has no paid tier and no licence server, so there is no signing key to
+      # guard any more. This check remains because a stray private key in a
+      # repository is worth catching regardless of what it was for - and because
+      # the old variables still float around in people's local .env files.
+      - name: Guard against committed credentials
+        run: |
+          if grep -rPzl --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist \
+                    --exclude='*.example' \
+                    -- 'BEGIN [A-Z ]*PRIVATE KEY-----[ \t]*\n[ \t]*[A-Za-z0-9+/]{40,}' .; then
+            echo "::error::A private key is present in the repository."
+            exit 1
+          fi
+          echo "No private key material in the repository."
+
+      # The most likely way a credential reaches the repository is a stray
+      # committed environment file.
+      - name: Guard against committed environment files
+        run: |
+          tracked=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.example$' || true)
+          if [ -n "$tracked" ]; then
+            echo "::error::A .env file is tracked and must be gitignored:"
+            echo "$tracked"
+            exit 1
+          fi
+          echo "No .env file is tracked."
+
+  package-windows:
+    name: Windows installer
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Link electron into the app workspace
+        shell: pwsh
+        run: New-Item -ItemType Junction -Path electron/node_modules/electron -Target "$PWD/node_modules/electron"
+      - run: npm run build
+
+      - name: Package (unsigned)
+        run: npx electron-builder --win --x64
+        env:
+          # Present only so electron-builder does not complain. Signing is not
+          # configured; see docs/BUILD.md. Secrets must come from the
+          # repository's Actions secrets, never be committed.
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nalorel-windows-x64
+          path: electron/release/*.exe
+          if-no-files-found: error
+
+  package-macos:
+    name: macOS disk image
+    needs: verify
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Link electron into the app workspace
+        run: |
+          mkdir -p electron/node_modules
+          ln -sfn ../../node_modules/electron electron/node_modules/electron
+      - run: npm run build
+
+      # Produces an UNSIGNED, UN-NOTARISED build. Gatekeeper will block it on
+      # first launch. That is a known, documented limitation, not a passing
+      # release gate - see docs/BUILD.md for what signing requires.
+      - name: Package (unsigned)
+        run: npx electron-builder --mac --x64 --arm64
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nalorel-macos
+          path: electron/release/*.dmg
+          if-no-files-found: error
+
+  package-linux:
+    name: Linux AppImage
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Link electron into the app workspace
+        run: |
+          mkdir -p electron/node_modules
+          ln -sfn ../../node_modules/electron electron/node_modules/electron
+      - run: npm run build
+
+      - name: Package
+        run: npx electron-builder --linux AppImage --x64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nalorel-linux-x64
+          path: electron/release/*.AppImage
+          if-no-files-found: error

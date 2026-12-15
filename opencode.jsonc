@@ -1,0 +1,86 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Roblox Studio's built-in MCP server.
+  //
+  // tools\studio-mcp.cmd locates the newest installed Studio version that ships
+  // StudioMCP.exe and execs it. Roblox's own %LOCALAPPDATA%\Roblox\mcp.bat is
+  // unusable here: its `) else (` is invalid batch syntax and its registry
+  // lookup resolves to a stale version folder.
+  //
+  // Studio must be RUNNING, with this enabled inside Studio:
+  //   Assistant -> (three dots) -> Manage MCP Servers -> "Enable Studio as MCP server"
+  "mcp": {
+    "servers": {
+      "roblox-studio": {
+        "type": "local",
+        "command": ["cmd.exe", "/c", "tools\\studio-mcp.cmd"],
+        "timeout": {
+          "startup": 60000,
+          "catalog": 60000
+        }
+      }
+    }
+  },
+
+  // Format Luau with StyLua automatically after every edit.
+  "formatter": {
+    "stylua": {
+      "command": ["stylua", "$FILE"],
+      "extensions": [".lua", ".luau"]
+    }
+  },
+
+  // Luau language server: diagnostics, go-to-definition, hover docs.
+  "lsp": {
+    "luau": {
+      "command": ["luau-lsp"],
+      "extensions": [".lua", ".luau"]
+    }
+  },
+
+  "permissions": [
+    // Reading and editing project files needs no approval.
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+
+    // Shell: ask by default, then allow the safe dev loop.
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "rojo *", "effect": "allow" },
+    { "action": "shell", "resource": "stylua --check *", "effect": "allow" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+
+    // Roblox Studio tools can modify your live place (run_code, insert model),
+    // so they always confirm first. Choose "Allow always" to save a rule.
+    { "action": "roblox-studio_*", "resource": "*", "effect": "ask" }
+  ],
+
+  "commands": {
+    "studio": {
+      "description": "Inspect the live Roblox Studio session",
+      "template": "Use the roblox-studio MCP tools to report: the current Studio mode, whether the MCP server is connected, the names of the children of Workspace, and the last few lines of console output. Do not change anything."
+    },
+    "sync": {
+      "description": "Check the Rojo project builds cleanly",
+      "template": "Run `rojo build default.project.json -o build.rbxl` to verify the Rojo project file and every Luau script under src/ sync correctly. If it fails, read the error and fix the cause in the project file or the scripts. Report what changed."
+    },
+    "playtest": {
+      "description": "Run a playtest and report console output",
+      "template": "Start a playtest with the roblox-studio MCP tools, run the relevant code path, then read the console output and report any errors, warnings, or stack traces. Stop the playtest when finished."
+    }
+  },
+
+  "agents": {
+    "roblox-reviewer": {
+      "description": "Review Luau for Roblox-specific problems without editing files",
+      "mode": "subagent",
+      "system": "You review Luau code for a Roblox project. Do not edit files; report findings only.\n\nFocus on issues specific to the Roblox engine:\n- Client/server boundary violations: touching ServerScriptService or ServerStorage from client code, or trusting client input.\n- Untrusted RemoteEvent/RemoteFunction arguments. Validate types, ranges, and ownership of anything a client sends.\n- Memory and lifecycle leaks: connections from `Instance.Destroying` or players leaving are never disconnected, callbacks holding stale references.\n- `Instance` references that could be destroyed. Prefer `:IsDescendantOf`, `FindFirstChild`, and ancestor checks over cached references.\n- Yielding inside `pcall`, and `RBXScriptSignal:Wait()` called from a thread that may never resume.\n- Unnecessary yields, `wait` in hot paths, and `task.spawn`/`task.defer` used where a direct call is correct.\n- Type looseness where a type annotation would catch a real bug.\n- Missing cleanup of `Highlight`, `BodyMover`, `BodyVelocity`, `BillboardGui`, and other objects added at runtime.\n\nReport each finding with the file path, line number, the specific problem, and a concrete fix. Skip style issues that StyLua already handles. If the code is correct, say so plainly instead of inventing findings.",
+      "permissions": [{ "action": "edit", "resource": "*", "effect": "deny" }]
+    }
+  }
+}

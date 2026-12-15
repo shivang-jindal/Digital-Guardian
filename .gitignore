@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+.npm/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# electron-builder artifacts. Installers and unpacked builds are outputs, never
+# committed - they are large, platform-specific and reproducible from source.
+electron/release/
+release/
+
+# Packaging assets DO belong in the repository (icons, entitlements), so
+# electron/build/ is explicitly re-included even though `build/` is ignored
+# elsewhere for bundler output.
+!electron/build/
+!electron/build/**
+
+# Environment / secrets. Only .env.example is committed.
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Local data. The user's analysis database never belongs in the repository.
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.pgdata/
+
+# Test + coverage output
+coverage/
+.vitest/
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/settings.json
+
+# OpenCode
+.opencode/
+.snapshot/
+# Test scratch + generated audit report
+.test-tmp/
+audit.json

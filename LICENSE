@@ -1,0 +1,20 @@
+Copyright (c) 2026 Digital Guardian. All rights reserved.
+
+PROPRIETARY AND CONFIDENTIAL
+
+This software, its source code, compiled binaries, detection signatures,
+filter rules, icons, documentation and accompanying materials (together, the
+"Software") are the property of the copyright holder. No license, express or
+implied, is granted to copy, modify, distribute, sublicense, reverse engineer,
+decompile, disassemble, or create derivative works of the Software except as
+expressly permitted in a separate written agreement.
+
+The Software is provided "AS IS", without warranty of any kind. See
+docs/TERMS.md for the full terms governing use, privacy and limitations.
+
+Unauthorised copying or distribution is prohibited.
+
+Nothing in this notice attempts to hide the Software from its users or to
+prevent lawful inspection of a copy they legitimately possess. Identification
+of the copyright owner and tamper-evident packaging are the protections used
+instead; see SECURITY.md and docs/FINAL_RELEASE.md.
