@@ -222,7 +222,8 @@ contract as everything else.
 - [x] **Tested** 51 tests, including the no-fabrication rules
 - [x] **Boundary stated in the UI** It reads a file you already have. It does not connect to a mailbox,
       does not download anything, and does not open attachments
-- [ ] **Not started** Attachment inspection. Deliberate boundary, not a stub
+- [x] **Implemented** Attachment inspection, bounded: attachment bytes are decoded (base64, quoted-printable, raw; 8 MB cap) and identified by magic bytes, with the real decoded size and SHA-256. A program wearing a document's name is flagged as a deception signal from bytes the sender cannot rename. Nothing is unpacked, opened or executed, archive contents stay opaque, and an oversized attachment is reported as "not inspected" rather than guessed at
+- [ ] **Not started** Sandbox detonation of attachments. Deliberate: executing a hostile sample needs an isolated VM this application does not have, and pretending otherwise would be worse than saying so
 
 ### Scan
 

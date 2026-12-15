@@ -21,6 +21,22 @@ export interface EmailAttachment {
   executableReason: string | null;
   /** "invoice.pdf.exe" - a double extension exists purely to deceive. */
   doubleExtension: boolean;
+  /**
+   * SHA-256 of the decoded attachment bytes, when they were read. Null when
+   * the attachment was larger than the inspection cap - never a made-up hash.
+   */
+  sha256: string | null;
+  /**
+   * What the leading bytes actually are, e.g. "Windows program (PE/EXE or
+   * DLL)". Null when nothing was recognised or nothing was read.
+   */
+  detectedKind: string | null;
+  /**
+   * The bytes are a program while the filename/content type claims something
+   * that is not. This is the classic disguise, and it is judged from bytes the
+   * sender cannot rename.
+   */
+  typeMismatch: boolean;
 }
 
 export interface EmailSignal {

@@ -41,6 +41,12 @@ const SEVERITY_BORDER: Record<string, string> = {
   info: "border-l-ink-4",
 };
 
+function formatBytes(size: number): string {
+  if (size < 1024) return `${size} bytes`;
+  if (size < 1_048_576) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / 1_048_576).toFixed(1)} MB`;
+}
+
 export function Email() {
   const [result, setResult] = useState<EmailAnalysis | null>(null);
   const [source, setSource] = useState("");
@@ -279,16 +285,35 @@ export function Email() {
                             Disguised
                           </span>
                         )}
+                        {attachment.typeMismatch && (
+                          <span className="dg-badge dg-badge-danger">
+                            Not what it claims
+                          </span>
+                        )}
                       </div>
  <p className="mt-1 text-[12px] text-ink-4">
                         {attachment.contentType}
+                        {attachment.detectedKind ? ` · the bytes are ${attachment.detectedKind}` : ""}
                         {attachment.executableReason ? ` — ${attachment.executableReason}` : ""}
+                      </p>
+                      <p className="mt-1 font-mono text-[11px] text-ink-4">
+                        {attachment.sizeBytes !== null ? formatBytes(attachment.sizeBytes) : "size not read"}
+                        {attachment.sha256 ? (
+                          <>
+                            {" · SHA-256 "}
+                            <span title={attachment.sha256}>{attachment.sha256.slice(0, 16)}…</span>
+                          </>
+                        ) : (
+                          " · hash not computed"
+                        )}
                       </p>
                     </li>
                   ))}
                 </ul>
                 <p className="dg-hint">
-                  Digital Guardian never opens an attachment. It only reads what the message says the attachment is.
+                  Digital Guardian reads an attachment&apos;s bytes to identify what it really is, but never opens,
+                  unpacks or runs one. The name and the declared type are written by the sender; the detected type and
+                  hash are not.
                 </p>
               </Card>
             )}

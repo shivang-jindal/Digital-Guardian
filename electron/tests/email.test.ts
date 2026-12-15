@@ -351,6 +351,147 @@ describe("attachment analysis", () => {
   });
 });
 
+// --- Attachment contents ----------------------------------------------------
+
+/**
+ * A message carrying one attachment whose body is exactly `payload`.
+ *
+ * The name and the declared content type are the sender's claim; the payload is
+ * what the bytes actually are. These tests are about the second.
+ */
+function emailWithAttachment(opts: {
+  filename: string;
+  contentType: string;
+  payload: string;
+  encoding?: string;
+}): string {
+  return [
+    "From: sender@example.com",
+    "Subject: Files you asked for",
+    'Content-Type: multipart/mixed; boundary="B"',
+    "",
+    "--B",
+    "Content-Type: text/plain",
+    "",
+    "See attached.",
+    "--B",
+    `Content-Type: ${opts.contentType}; name="${opts.filename}"`,
+    `Content-Disposition: attachment; filename="${opts.filename}"`,
+    `Content-Transfer-Encoding: ${opts.encoding ?? "base64"}`,
+    "",
+    opts.payload,
+    "--B--",
+  ].join("\r\n");
+}
+
+describe("attachment contents, judged from the bytes", () => {
+  it("catches a program wearing a PDF's name", () => {
+    const payload = Buffer.from("TVqQAAMAAAAEAAAA//8AALgAAAAAAAA=", "base64");
+    const result = analyseEmail(
+      emailWithAttachment({ filename: "invoice.pdf", contentType: "application/pdf", payload: payload.toString("base64") }),
+    );
+
+    const attachment = result.attachments[0]!;
+    expect(attachment.executable).toBe(true);
+    expect(attachment.typeMismatch).toBe(true);
+    expect(attachment.detectedKind).toMatch(/Windows program/);
+    expect(attachment.executableReason).toMatch(/bytes are/i);
+
+    const signal = result.signals.find((s) => s.id.startsWith("email.attachment_content_mismatch"));
+    expect(signal).toBeDefined();
+    expect(signal?.severity).toBe("high");
+  });
+
+  it("does not call a program disguised when its name already says it is one", () => {
+    const payload = Buffer.from("TVqQAAMAAAAEAAAA//8AALgAAAAAAAA=", "base64");
+    const result = analyseEmail(
+      emailWithAttachment({
+        filename: "tool.exe",
+        contentType: "application/x-msdownload",
+        payload: payload.toString("base64"),
+      }),
+    );
+
+    expect(result.attachments[0]?.executable).toBe(true);
+    expect(result.attachments[0]?.typeMismatch).toBe(false);
+  });
+
+  it("reports the real decoded size and hash, not an estimate from the text", () => {
+    // "hello world" is 11 bytes. The old estimate multiplied the UTF-8 text
+    // length of the base64 by 3/4, which is wrong for anything binary.
+    const payload = Buffer.from("hello world", "utf8");
+    const result = analyseEmail(
+      emailWithAttachment({
+        filename: "notes.txt",
+        contentType: "application/octet-stream",
+        payload: payload.toString("base64"),
+      }),
+    );
+
+    const attachment = result.attachments[0]!;
+    expect(attachment.sizeBytes).toBe(11);
+    expect(attachment.sha256).toBe("b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9");
+    expect(attachment.detectedKind).toBe("plain text");
+    expect(attachment.typeMismatch).toBe(false);
+  });
+
+  it("identifies an image from its bytes even when the name lies", () => {
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.from("not really a full png, but the signature is what counts"),
+    ]);
+    const result = analyseEmail(
+      emailWithAttachment({ filename: "photo.jpg", contentType: "image/jpeg", payload: png.toString("base64") }),
+    );
+
+    expect(result.attachments[0]?.detectedKind).toBe("PNG image");
+    expect(result.attachments[0]?.sizeBytes).toBe(png.length);
+    // A wrong image type is not executable, so it is not called a deception
+    // signal - the detected kind is simply shown next to the claimed one.
+    expect(result.attachments[0]?.typeMismatch).toBe(false);
+  });
+
+  it("reads quoted-printable attachment bytes too", () => {
+    const result = analyseEmail(
+      emailWithAttachment({
+        filename: "statement.pdf",
+        contentType: "application/pdf",
+        encoding: "quoted-printable",
+        payload: "=4D=5A=90=00=03=00=00=00=04=00=00=00",
+      }),
+    );
+
+    expect(result.attachments[0]?.detectedKind).toMatch(/Windows program/);
+    expect(result.attachments[0]?.typeMismatch).toBe(true);
+    expect(result.attachments[0]?.sizeBytes).toBe(12);
+  });
+
+  it("never returns the attachment's bytes to the renderer", () => {
+    const marker = "TVqQAAMAAAAEAAAA//8AALgAAAAAAAA=";
+    const result = analyseEmail(
+      emailWithAttachment({ filename: "invoice.pdf", contentType: "application/pdf", payload: marker }),
+    );
+
+    // Only metadata crosses the bridge: name, type, size, hash, judgement.
+    const serialized = JSON.stringify(result.attachments);
+    expect(serialized).not.toContain(marker);
+    expect(serialized).not.toContain("TVqQ");
+  });
+
+  it("says an oversized attachment was not inspected instead of guessing", () => {
+    // Just over the 8 MB decoded cap, as base64.
+    const payload = Buffer.alloc(8 * 1024 * 1024 + 3, 0x41).toString("base64");
+    const result = analyseEmail(
+      emailWithAttachment({ filename: "huge.bin", contentType: "application/octet-stream", payload }),
+    );
+
+    expect(result.attachments[0]?.sizeBytes).toBeNull();
+    expect(result.attachments[0]?.sha256).toBeNull();
+    expect(result.attachments[0]?.detectedKind).toBeNull();
+    expect(result.limitations.join(" ")).toMatch(/larger than/i);
+  });
+});
+
 // --- Malformed input --------------------------------------------------------
 
 describe("malformed input does not produce confident nonsense", () => {

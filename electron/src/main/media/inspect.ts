@@ -45,7 +45,7 @@ import { AppError } from "../../lib/errors.js";
 /** Refuse rather than pull a multi-gigabyte video into memory. */
 const MAX_BYTES = 32 * 1024 * 1024;
 
-interface MagicMatch {
+export interface MagicMatch {
   kind: string;
   extension: string;
   mime: string;
@@ -137,7 +137,15 @@ const EXTENSION_KINDS: Record<string, string[]> = {
 
 // --- Type sniffing -----------------------------------------------------------
 
-function sniff(buf: Buffer): MagicMatch | null {
+/**
+ * What the leading bytes of a buffer actually are.
+ *
+ * Exported because the email attachment check needs exactly the same answer:
+ * a file's name is written by whoever sent it, its bytes are not. Returns null
+ * when nothing is recognised - callers must report that as unknown rather than
+ * as safe.
+ */
+export function sniff(buf: Buffer): MagicMatch | null {
   for (const { magic, match } of MAGICS) {
     if (buf.length >= magic.length && buf.subarray(0, magic.length).equals(magic)) {
       // `RIFF` is a family; the four bytes after `RIFF....` say which.

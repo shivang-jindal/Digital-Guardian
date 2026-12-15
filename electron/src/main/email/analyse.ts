@@ -30,12 +30,16 @@
  *
  *   - MIME depth is capped, because deeply nested multiparts are a parser-kill
  *   - base64 and quoted-printable are size-capped
- *   - nothing is ever executed, and attachment contents are never unpacked
+ *   - nothing is ever executed. Attachment bytes ARE read, to identify what
+ *     they really are rather than believing the name - but they are never
+ *     unpacked, opened or run
  *   - malformed input produces a partial result plus a stated limitation,
  *     never a crash and never a confident verdict from half the file
  */
 
+import { createHash } from "node:crypto";
 import { analyseHeaders, type HeaderAnalysis } from "./headers.js";
+import { sniff } from "../media/inspect.js";
 
 export interface EmailAttachment {
   filename: string;
@@ -52,6 +56,15 @@ export interface EmailAttachment {
   doubleExtension: boolean;
   /** Filenames are user-visible, so they are treated as data, never as paths. */
   fromDisplayName: string;
+  /**
+   * SHA-256 of the decoded bytes, when they were read. Null when the
+   * attachment was over the inspection cap - never a made-up hash.
+   */
+  sha256: string | null;
+  /** What the bytes actually are, e.g. "Windows program (PE/EXE or DLL)". */
+  detectedKind: string | null;
+  /** The bytes are a program while the name claims something that is not. */
+  typeMismatch: boolean;
 }
 
 export interface EmailBody {
@@ -207,6 +220,34 @@ function decodeBase64(input: string): string | null {
   }
 }
 
+/**
+ * The bytes an attachment actually carries.
+ *
+ * Base64 is the normal case and decodes exactly. Quoted-printable encodes one
+ * byte at a time as `=XX`, so it is decoded to a binary string and read as
+ * latin1 - that preserves every byte whatever the charset. Anything else is
+ * raw: UTF-8 for text parts, latin1 for binary ones.
+ *
+ * Returns null when the part is over the cap. The caller reports that as "not
+ * inspected" rather than pretending it looked.
+ */
+function decodeAttachmentBytes(body: string, encoding: string, contentType: string): Buffer | null {
+  const enc = encoding.toLowerCase().trim();
+  if (enc === "base64") {
+    const clean = body.replace(/\s+/g, "");
+    if (clean.length === 0) return Buffer.alloc(0);
+    // Check the decoded size before allocating anything.
+    if ((clean.length * 3) / 4 > MAX_DECODED_BYTES) return null;
+    return Buffer.from(clean, "base64");
+  }
+
+  // The CRLF before the next MIME boundary is framing, not attachment content.
+  const content = body.replace(/\r?\n$/, "");
+  if (content.length > MAX_DECODED_BYTES) return null;
+  if (enc === "quoted-printable") return Buffer.from(decodeQuotedPrintable(content), "latin1");
+  return Buffer.from(content, /^text\//i.test(contentType) ? "utf8" : "latin1");
+}
+
 function decodeBody(body: string, encoding: string): { text: string; truncated: boolean } {
   const enc = encoding.toLowerCase().trim();
   if (enc === "quoted-printable") {
@@ -271,6 +312,8 @@ interface Walked {
   attachments: EmailAttachment[];
   truncated: boolean;
   hitPartCap: boolean;
+  /** At least one attachment was over the cap and its bytes were not read. */
+  oversizedAttachment: boolean;
 }
 
 function walkMime(
@@ -279,7 +322,14 @@ function walkMime(
   depth: number,
   state: { count: number; truncated: boolean; hitPartCap: boolean },
 ): Walked {
-  const result: Walked = { text: "", html: null, attachments: [], truncated: false, hitPartCap: false };
+  const result: Walked = {
+    text: "",
+    html: null,
+    attachments: [],
+    truncated: false,
+    hitPartCap: false,
+    oversizedAttachment: false,
+  };
 
   if (depth > MAX_MIME_DEPTH) {
     state.hitPartCap = true;
@@ -316,6 +366,7 @@ function walkMime(
       result.attachments.push(...walked.attachments);
       if (walked.truncated) result.truncated = true;
       if (walked.hitPartCap) result.hitPartCap = true;
+      if (walked.oversizedAttachment) result.oversizedAttachment = true;
     }
 
     return result;
@@ -334,14 +385,25 @@ function walkMime(
       || decodeEncodedWords(getHeader({ headers, body, depth }, "x-filename") ?? "")
       || "(unnamed)";
 
+    const declaredType = contentType.split(";")[0]?.trim().toLowerCase() ?? "application/octet-stream";
+
+    // Read the bytes to find out what this really is. The name and the
+    // declared type are written by the sender; the bytes are not.
+    const payload = decodeAttachmentBytes(body, encoding, contentType);
+    if (payload === null) result.oversizedAttachment = true;
+    const detected = payload ? sniff(payload) : null;
+
     const attachment: EmailAttachment = {
       filename,
-      contentType: contentType.split(";")[0]?.trim().toLowerCase() ?? "application/octet-stream",
-      sizeBytes: Math.floor((decoded.text.length * 3) / 4) || null,
+      contentType: declaredType,
+      sizeBytes: payload ? payload.length : null,
       executable: false,
       executableReason: null,
       doubleExtension: false,
       fromDisplayName: filename,
+      sha256: payload ? createHash("sha256").update(payload).digest("hex") : null,
+      detectedKind: detected?.kind ?? null,
+      typeMismatch: false,
     };
 
     const ext = (filename.match(/\.[a-z0-9]+$/i)?.[0] ?? "").toLowerCase();
@@ -359,6 +421,18 @@ function walkMime(
       attachment.doubleExtension = true;
       attachment.executableReason =
         "The filename has two extensions, so it looks like a document but ends in something that runs code.";
+    }
+
+    // The bytes say program, the name says document. That is deception, and it
+    // is the one judgement here that does not depend on trusting the sender at
+    // all - so it outranks the name-based checks above.
+    if (detected?.executable) {
+      const nameAlreadySaidSo = attachment.executable;
+      attachment.executable = true;
+      if (!nameAlreadySaidSo) {
+        attachment.typeMismatch = true;
+        attachment.executableReason = `The bytes are ${detected.kind}, whatever the name says.`;
+      }
     }
 
     if (ARCHIVE_TYPES.has(attachment.contentType)) {
@@ -416,6 +490,11 @@ export function analyseEmail(raw: string): EmailAnalysis {
   }
   if (walked.truncated) {
     limitations.push("The body was longer than the analysis limit, so only its beginning was read.");
+  }
+  if (walked.oversizedAttachment) {
+    limitations.push(
+      `An attachment was larger than ${MAX_DECODED_BYTES / 1_048_576} MB. Its size and contents were not read, so it was judged by its name only.`,
+    );
   }
 
   const subject = decodeEncodedWords(headerAnalysis.subject);
@@ -509,7 +588,20 @@ export function analyseEmail(raw: string): EmailAnalysis {
 
   // --- Attachments -------------------------------------------------------
   for (const attachment of walked.attachments) {
-    if (attachment.doubleExtension) {
+    if (attachment.typeMismatch) {
+      add({
+        id: `email.attachment_content_mismatch_${attachment.filename}`,
+        category: "malware",
+        severity: "high",
+        isSignal: true,
+        title: `Attachment "${attachment.filename}" is not what it claims`,
+        explanation:
+          attachment.executableReason ??
+          "The bytes of this attachment identify as a program while its name says it is something else.",
+        evidence: `${attachment.filename}: the bytes are ${attachment.detectedKind ?? "a program"}`,
+        recommendedAction: "Do not open it. Delete it - there is no legitimate reason to name a program like a document.",
+      });
+    } else if (attachment.doubleExtension) {
       add({
         id: `email.attachment_double_extension_${attachment.filename}`,
         category: "malware",
