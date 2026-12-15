@@ -38,7 +38,6 @@ const PhotoScrubber = lazy(() => import("./pages/PhotoScrubber").then((m) => ({ 
 const PasswordGenerator = lazy(() => import("./pages/PasswordGenerator").then((m) => ({ default: m.PasswordGenerator })));
 const QRChecker = lazy(() => import("./pages/QRChecker").then((m) => ({ default: m.QRChecker })));
 const Vault = lazy(() => import("./pages/Vault").then((m) => ({ default: m.Vault })));
-const SecurityCenter = lazy(() => import("./pages/SecurityCenter").then((m) => ({ default: m.SecurityCenter })));
 const SecurityCentre = lazy(() => import("./pages/SecurityCentre").then((m) => ({ default: m.SecurityCentre })));
 const Antivirus = lazy(() => import("./pages/Antivirus").then((m) => ({ default: m.Antivirus })));
 const Hardening = lazy(() => import("./pages/Hardening").then((m) => ({ default: m.Hardening })));
@@ -239,7 +238,9 @@ export function App() {
           <Route path="/password-generator" element={requireSession(<PasswordGenerator />)} />
           <Route path="/qr-checker" element={requireSession(<QRChecker />)} />
           <Route path="/vault" element={requireSession(<Vault />)} />
-          <Route path="/security" element={requireSession(<SecurityCenter />)} />
+          {/* The old /security page was merged into the Security Centre; the
+              redirect keeps existing bookmarks and links working. */}
+          <Route path="/security" element={<Navigate to="/security-centre" replace />} />
           <Route path="/security-centre" element={requireSession(<SecurityCentre />)} />
           <Route path="/antivirus" element={requireSession(<Antivirus />)} />
           <Route path="/hardening" element={requireSession(<Hardening />)} />

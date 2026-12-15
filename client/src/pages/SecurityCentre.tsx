@@ -1,6 +1,14 @@
 /**
  * Unified Security Centre.
  *
+ * The single security dashboard. It was two pages - "Security Center"
+ * (/security) and "Security Centre" (/security-centre) - whose names differed
+ * by one letter while their contents overlapped: both ran the startup and
+ * browser audits, and one additionally listed antivirus products and offered a
+ * hash-only file reputation check. They are now one page, and every feature of
+ * both is kept: the live posture/engine readouts, the full startup and browser
+ * findings, the antivirus product list, and the optional second opinion.
+ *
  * A single view assembled exclusively from live IPC results. If a source is
  * unavailable, the section says so and gives the reason - it never substitutes
  * a plausible-looking state. No value here is inferred from a default or a
@@ -8,7 +16,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Card, ErrorBanner, Metric, NoticeBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
+import { Button, Card, ErrorBanner, Metric, NoticeBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
 import { SeverityBadge } from "../components/RiskBadge";
 import { api } from "../lib/api";
 import type {
@@ -20,6 +28,7 @@ import type {
   SpywareAuditReport,
   BrowserSecurityReport,
   SecurityProductsReport,
+  FileReputationResult,
   OurShieldStatus,
   OurProtectionStatus,
   OurFirewallRule,
@@ -70,6 +79,10 @@ export function SecurityCentre() {
   const [loading, setLoading] = useState(true);
   const [errors, setErrors] = useState<string[]>([]);
   const [checkedAt, setCheckedAt] = useState<string | null>(null);
+
+  // Second opinion - the one feature that was unique to the old /security page.
+  const [reputation, setReputation] = useState<FileReputationResult | null>(null);
+  const [checkingFile, setCheckingFile] = useState(false);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -135,10 +148,26 @@ export function SecurityCentre() {
     return () => clearInterval(timer);
   }, [load, loading]);
 
+  async function checkFile() {
+    setCheckingFile(true);
+    setReputation(null);
+    try {
+      const picked = await api.selectFile({ accept: ["*"], maxBytes: 50 * 1024 * 1024 });
+      if (picked.canceled || !picked.path) return;
+      setReputation(await api.fileReputation(picked.path));
+    } catch (err) {
+      setErrors((current) => [
+        ...current,
+        `file reputation: ${err instanceof Error ? err.message : "the check could not run"}`,
+      ]);
+    } finally {
+      setCheckingFile(false);
+    }
+  }
+
   const flags = (data.protection?.events ?? []).filter((e) =>
     ["process-flag", "network-flag", "persistence-change", "integrity-change", "monitor-error"].includes(e.kind),
   );
-  const highFindings = (data.startup?.findings ?? []).filter((f) => f.severity === "high" || f.severity === "medium");
   const enabledRules = data.rules.filter((r) => r.enabled).length;
   const enabledBlocks = data.blocks.filter((b) => b.enabled).length;
   const startupOn = data.integrity?.checks.find((c) => c.id === "secure-boot");
@@ -151,17 +180,26 @@ export function SecurityCentre() {
       <PageHeader
         title="Security Centre"
         description="One view of the machine's real security state. Every value comes from a live query; unavailable sources say so instead of guessing."
-        action={<button onClick={() => void load()} className="border border-rule bg-surface px-4 py-2 text-sm text-ink hover:bg-sunk">Refresh</button>}
+        action={
+          <Button variant="secondary" loading={loading} onClick={() => void load()}>
+            Refresh
+          </Button>
+        }
       />
 
       <div className="max-w-4xl space-y-5">
         {loading && <Spinner label="Reading security state" />}
-        {errors.length > 0 && <ErrorBanner message={`Some sources could not be read: ${errors.join(" · ")}`} onRetry={load} />}
+        {errors.length > 0 && (
+          <ErrorBanner
+            message={`Some sources could not be read: ${errors.join(" · ")}`}
+            onRetry={() => void load()}
+          />
+        )}
         {checkedAt && <p className="text-[11.5px] text-ink-4">Last read: {new Date(checkedAt).toLocaleString()} · refreshes automatically every 60 seconds</p>}
 
         <ScopeNotice>
           This dashboard <strong>reports</strong> system state and our own engine state. It is not a guarantee of safety
-          and it is not an antivirus replacement. A missing query is displayed as unavailable, never as "secure".
+          and it is not an antivirus replacement. A missing query is displayed as unavailable, never as &quot;secure&quot;.
         </ScopeNotice>
 
         {/* 1. Posture */}
@@ -174,12 +212,6 @@ export function SecurityCentre() {
             <Metric label="App files" value={integrity ? integrity.status : "unavailable"} hint="build manifest" />
           </div>
           {!data.integrity && <p className="dg-hint mt-2">Platform check unavailable: no result was returned.</p>}
-          {data.products && (
-            <p className="dg-hint mt-2">
-              Security products reported by the OS: {data.products.available ? data.products.products.length : "unavailable"}.
-              {" "}{data.products.note}
-            </p>
-          )}
         </Card>
 
         {/* 2. Firewall */}
@@ -223,27 +255,59 @@ export function SecurityCentre() {
           ) : <p className="mt-2 text-[13px] text-ink-4">No OS antivirus state could be read.</p>}
         </Card>
 
-        {/* 4. Startup audit */}
+        {/* 4. Antivirus products */}
+        <Card>
+          <h2 className="dg-card-title">Antivirus protection</h2>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">{data.products?.note}</p>
+          {data.products && data.products.products.length > 0 ? (
+            <ul className="mt-4 divide-y divide-line">
+              {data.products.products.map((p) => (
+                <li key={`${p.name}-${p.source}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div>
+                    <p className="text-[13.5px] font-medium text-ink">{p.name}</p>
+                    <p className="mt-0.5 text-[12px] text-ink-4">{p.source}</p>
+                  </div>
+                  <span className="text-[12.5px] text-ink-3">
+                    {p.enabled === null ? "State unknown" : p.enabled ? "Enabled" : "Disabled"}
+                    {p.upToDate === false ? " · definitions out of date" : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-[13px] text-ink-4">
+              No security product could be listed. Use the Scan page to ask the OS engine directly, or Antivirus for
+              its full status.
+            </p>
+          )}
+        </Card>
+
+        {/* 5. Startup audit */}
         <Card>
           <h2 className="dg-card-title">Startup application audit</h2>
           {data.startup ? (
             <>
               <p className="mt-1 text-[13px] text-ink-3">
-                {data.startup.startupEntries.length} startup entr{data.startup.startupEntries.length === 1 ? "y" : "ies"} ·{" "}
-                {data.startup.findings.length} finding(s) · checked {new Date(data.startup.checkedAt).toLocaleString()}
-                {data.startup.partial ? " · partial audit" : ""}
+                Checked {data.startup.startupEntries.length} startup entr{data.startup.startupEntries.length === 1 ? "y" : "ies"} and{" "}
+                {data.startup.extensions.length} browser extension{data.startup.extensions.length === 1 ? "" : "s"} ·{" "}
+                {data.startup.findings.length} finding{data.startup.findings.length === 1 ? "" : "s"} · checked{" "}
+                {new Date(data.startup.checkedAt).toLocaleString()}
+                {data.startup.partial ? " · partial audit, some locations could not be read" : ""}
               </p>
-              {highFindings.length === 0 ? (
-                <p className="mt-2 text-[13px] text-ink-4">No medium or high findings in the last audit.</p>
+              {data.startup.findings.length === 0 ? (
+                <p className="mt-2 text-[13px] text-ink-4">
+                  No indicators matched the built-in list. This is not proof of absence.
+                </p>
               ) : (
                 <ul className="mt-3 divide-y divide-line">
-                  {highFindings.map((f) => (
+                  {data.startup.findings.map((f) => (
                     <li key={f.id} className="py-2.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[13px] font-medium text-ink">{f.title}</span>
                         <SeverityBadge severity={f.severity} />
                       </div>
-                      <p className="mt-1 text-[12px] text-ink-3">{f.detail}</p>
+                      <p className="mt-1 text-[12px] leading-relaxed text-ink-3">{f.detail}</p>
+                      {f.evidence && <p className="mt-1 break-all font-mono text-[11.5px] text-ink-4">Evidence: {f.evidence}</p>}
                       {f.recommendedAction && <p className="mt-1 text-[11.5px] text-ink-4">Recommended: {f.recommendedAction}</p>}
                     </li>
                   ))}
@@ -254,7 +318,41 @@ export function SecurityCentre() {
           ) : <p className="mt-2 text-[13px] text-ink-4">Startup audit unavailable.</p>}
         </Card>
 
-        {/* 5. File protection */}
+        {/* 6. Browser protection */}
+        <Card>
+          <h2 className="dg-card-title">Browser protection</h2>
+          {data.browsers ? (
+            <>
+              <p className="mt-1 text-[13px] text-ink-3">
+                Audited {new Date(data.browsers.checkedAt).toLocaleString()}. The companion AdBlock extension is
+                managed separately in Chrome.
+              </p>
+              {data.browsers.browsers.length === 0 ? (
+                <p className="mt-2 text-[13px] text-ink-4">No supported browser profiles were found on this machine.</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-line">
+                  {data.browsers.browsers.map((b) => (
+                    <li key={b.name} className="py-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[13px] font-medium text-ink">{b.name}</span>
+                        <State value={b.found ? true : null} />
+                      </div>
+                      {b.found && b.settings.map((s) => (
+                        <p key={s.name} className="mt-1 text-[12px] text-ink-3">
+                          {s.name}: <State value={s.value} />{" "}
+                          <span className={s.value === false ? "text-warn" : undefined}>{s.detail}</span>
+                        </p>
+                      ))}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="dg-hint mt-3">{data.browsers.limitations.join(" ")}</p>
+            </>
+          ) : <p className="mt-2 text-[13px] text-ink-4">Browser audit unavailable.</p>}
+        </Card>
+
+        {/* 7. File protection */}
         <Card>
           <h2 className="dg-card-title">File protection</h2>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -267,7 +365,7 @@ export function SecurityCentre() {
           {data.protection && <p className="dg-hint">{data.protection.note}</p>}
         </Card>
 
-        {/* 6. Suspicious activity */}
+        {/* 8. Suspicious activity */}
         <Card>
           <h2 className="dg-card-title">Suspicious activity notifications</h2>
           {flags.length === 0 && (data.av?.protectionEvents.length ?? 0) === 0 ? (
@@ -290,31 +388,7 @@ export function SecurityCentre() {
           )}
         </Card>
 
-        {/* 7. Browser protection */}
-        <Card>
-          <h2 className="dg-card-title">Browser protection</h2>
-          {data.browsers ? (
-            <>
-              <p className="mt-1 text-[13px] text-ink-3">Audited {new Date(data.browsers.checkedAt).toLocaleString()}. The companion AdBlock extension is managed separately in Chrome.</p>
-              <ul className="mt-3 divide-y divide-line">
-                {data.browsers.browsers.map((b) => (
-                  <li key={b.name} className="py-2.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[13px] font-medium text-ink">{b.name}</span>
-                      <State value={b.found ? true : null} />
-                    </div>
-                    {b.found && b.settings.map((s) => (
-                      <p key={s.name} className="mt-1 text-[12px] text-ink-3">{s.name}: <State value={s.value} /> {s.detail}</p>
-                    ))}
-                  </li>
-                ))}
-              </ul>
-              <p className="dg-hint mt-3">{data.browsers.limitations.join(" ")}</p>
-            </>
-          ) : <p className="mt-2 text-[13px] text-ink-4">Browser audit unavailable.</p>}
-        </Card>
-
-        {/* 8. History */}
+        {/* 9. History */}
         <Card>
           <h2 className="dg-card-title">Security history</h2>
           {data.threats?.available ? (
@@ -336,6 +410,36 @@ export function SecurityCentre() {
           )}
           <p className="dg-hint mt-3">Our own scan verdict: {data.scan?.risk?.verdict ?? "no data"}. Findings from our engine are listed in Our Shield.</p>
         </Card>
+
+        {/* 10. Second opinion */}
+        <Card>
+          <h2 className="dg-card-title">Second opinion (optional)</h2>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+            Send only a short fingerprint of a file for a second opinion. The file itself is never uploaded.
+            Requires a free key in Settings → External services.
+          </p>
+          <div className="mt-4">
+            <Button onClick={() => void checkFile()} loading={checkingFile}>Choose a file to check</Button>
+          </div>
+          {reputation && (
+            <div className="mt-4 border-l-2 border-line pl-3.5">
+              <p className="text-[13px] text-ink">{reputation.message}</p>
+              {reputation.hash && (
+                <p className="mt-1 break-all font-mono text-[11.5px] text-ink-4">Fingerprint {reputation.hash}</p>
+              )}
+              {reputation.detectedBy.length > 0 && (
+                <p className="mt-1 text-[12.5px] text-ink-3">Flagged by: {reputation.detectedBy.join(", ")}</p>
+              )}
+            </div>
+          )}
+        </Card>
+
+        <ScopeNotice>
+          This centre is a set of indicators, not an antivirus. It cannot guarantee a machine is free of spyware
+          or malware, it removes nothing, and it never claims a file is safe. For real-time protection and
+          removal, use your operating system&apos;s antivirus. See the security documentation for what each check
+          can and cannot establish.
+        </ScopeNotice>
       </div>
     </>
   );
