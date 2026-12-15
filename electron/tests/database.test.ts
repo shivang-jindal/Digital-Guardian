@@ -263,6 +263,43 @@ describe("moderation cases", () => {
     expect(updateCase(db, created.id, "reopen", {})!.status).toBe("reopened");
   });
 
+  it("records a note without changing the case's status", () => {
+    const id = createAnalysis(db, { module: "moderate", inputType: "moderation_text", input: "a message to note" });
+    completeAnalysis(db, id, completedResult());
+    const created = createCase(db, id, {})!;
+
+    const noted = updateCase(db, created.id, "note", { note: "Looked at it; waiting for the sender's reply." })!;
+
+    // A note is history, not a transition: it stays pending, and the note is kept.
+    expect(noted.status).toBe("pending");
+    expect(db.prepare(`SELECT body FROM moderation_notes WHERE case_id = ?`).all<{ body: string }>(created.id)).toEqual([
+      { body: "Looked at it; waiting for the sender's reply." },
+    ]);
+  });
+
+  it("does not reopen a resolved case just because a note was added", () => {
+    const id = createAnalysis(db, { module: "moderate", inputType: "moderation_text", input: "note after decision" });
+    completeAnalysis(db, id, completedResult());
+    const created = createCase(db, id, {})!;
+    updateCase(db, created.id, "resolve", { resolutionSummary: "Handled." });
+
+    expect(updateCase(db, created.id, "note", { note: "Follow-up filed." })!.status).toBe("resolved");
+  });
+
+  it("escalates a pending case", () => {
+    const id = createAnalysis(db, { module: "moderate", inputType: "moderation_text", input: "escalate me" });
+    completeAnalysis(db, id, completedResult());
+    const created = createCase(db, id, {})!;
+    expect(updateCase(db, created.id, "escalate", { note: "Needs a second pair of eyes." })!.status).toBe("escalated");
+  });
+
+  it("refuses a note with no text", () => {
+    const id = createAnalysis(db, { module: "moderate", inputType: "moderation_text", input: "empty note" });
+    completeAnalysis(db, id, completedResult());
+    const created = createCase(db, id, {})!;
+    expect(() => updateCase(db, created.id, "note", { note: "   " })).toThrow(/write the note/i);
+  });
+
   it("refuses an illegal transition", () => {
     const id = createAnalysis(db, { module: "moderate", inputType: "moderation_text", input: "yet another" });
     completeAnalysis(db, id, completedResult());

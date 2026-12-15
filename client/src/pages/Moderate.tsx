@@ -23,6 +23,10 @@ export function Moderate() {
   const [cases, setCases] = useState<ModerationCaseView[]>([]);
   const [casesError, setCasesError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  /** The case whose notes are expanded, fetched on demand. */
+  const [detail, setDetail] = useState<
+    (ModerationCaseView & { notes: { body: string; createdAt: string }[] }) | null
+  >(null);
 
   const loadCases = useCallback(async () => {
     try {
@@ -58,21 +62,50 @@ export function Moderate() {
     }
   }
 
-  async function updateCase(id: string, action: "claim" | "resolve" | "dismiss" | "reopen") {
+  async function openCase(id: string) {
+    if (detail?.id === id) {
+      setDetail(null);
+      return;
+    }
+    try {
+      setDetail(await api.getModerationCase(id));
+      setCasesError(null);
+    } catch (err) {
+      setCasesError(err instanceof Error ? err.message : "Could not open that case.");
+    }
+  }
+
+  async function updateCase(
+    id: string,
+    action: "claim" | "escalate" | "note" | "resolve" | "dismiss" | "reopen",
+  ) {
     setNotice(null);
     try {
-      const needsSummary = action === "resolve" || action === "dismiss";
-      const resolutionSummary = needsSummary
-        ? window.prompt("Write a short summary of what you decided and why.")
-        : undefined;
-      if (needsSummary && !resolutionSummary) return;
+      let note: string | undefined;
+      let resolutionSummary: string | undefined;
+
+      if (action === "note") {
+        const written = window.prompt("Write the note you want to record.");
+        if (!written?.trim()) return;
+        note = written.trim();
+      } else if (action === "escalate") {
+        const reason = window.prompt("Why is this being escalated? (optional)");
+        if (reason?.trim()) note = reason.trim();
+      } else if (action === "resolve" || action === "dismiss") {
+        const summary = window.prompt("Write a short summary of what you decided and why.");
+        if (!summary) return;
+        resolutionSummary = summary;
+      }
 
       await api.updateModerationCase({
         id,
         action,
+        ...(note ? { note } : {}),
         ...(resolutionSummary ? { resolutionSummary } : {}),
       });
       await loadCases();
+      // Keep the expanded panel truthful after the action.
+      if (detail?.id === id) setDetail(await api.getModerationCase(id));
       setCasesError(null);
     } catch (err) {
       setCasesError(err instanceof Error ? err.message : "Could not update that case.");
@@ -178,7 +211,12 @@ export function Moderate() {
                         Start review
                       </Button>
                     )}
-                    {c.status === "claimed" && (
+                    {(c.status === "pending" || c.status === "claimed" || c.status === "reopened") && (
+                      <Button variant="ghost" onClick={() => updateCase(c.id, "escalate")}>
+                        Escalate
+                      </Button>
+                    )}
+                    {(c.status === "claimed" || c.status === "escalated") && (
                       <>
                         <Button variant="secondary" onClick={() => updateCase(c.id, "resolve")}>
                           Record decision
@@ -193,7 +231,40 @@ export function Moderate() {
                         Reopen
                       </Button>
                     )}
+                    <Button variant="ghost" onClick={() => updateCase(c.id, "note")}>
+                      Add note
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      aria-expanded={detail?.id === c.id}
+                      onClick={() => openCase(c.id)}
+                    >
+                      {detail?.id === c.id ? "Hide details" : "Details"}
+                    </Button>
                   </div>
+
+                  {detail?.id === c.id && (
+                    <div className="mt-3 border-l-2 border-line pl-3.5">
+                      <p className="text-[11px] text-ink-4">
+                        Opened {new Date(detail.createdAt).toLocaleString()} · last change{" "}
+                        {detail.updatedAt ? new Date(detail.updatedAt).toLocaleString() : "never"}
+                      </p>
+                      {detail.notes.length === 0 ? (
+                        <p className="mt-2 text-[12.5px] text-ink-4">No notes on this case yet.</p>
+                      ) : (
+                        <ol className="mt-2 space-y-2.5">
+                          {detail.notes.map((note, index) => (
+                            <li key={`${note.createdAt}-${index}`} className="text-[12.5px] leading-relaxed text-ink-2">
+                              <span className="block font-mono text-[10.5px] text-ink-4">
+                                {new Date(note.createdAt).toLocaleString()}
+                              </span>
+                              {note.body}
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

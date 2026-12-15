@@ -103,6 +103,27 @@ export function updateCase(
   const existing = db.prepare(`SELECT status FROM moderation_cases WHERE id = ?`).get<{ status: string }>(id);
   if (!existing) return null;
 
+  /*
+   * A note is not a status change.
+   *
+   * It used to fall through to the same branch as `reopen`, which meant a note
+   * on a pending case threw "cannot move to reopened" and a note on a resolved
+   * one quietly reopened it - two wrong outcomes from one unhandled action.
+   * Notes are append-only history attached to whatever state the case is in.
+   */
+  if (action === "note") {
+    if (!payload.note?.trim()) throw new Error("Write the note you want to record.");
+    db.transaction(() => {
+      db.prepare(`INSERT INTO moderation_notes (id, case_id, body) VALUES (?, ?, ?)`).run(
+        newId(),
+        id,
+        payload.note!.trim(),
+      );
+      db.prepare(`UPDATE moderation_cases SET updated_at = datetime('now') WHERE id = ?`).run(id);
+    });
+    return getCase(db, id);
+  }
+
   const target =
     action === "claim"
       ? "claimed"

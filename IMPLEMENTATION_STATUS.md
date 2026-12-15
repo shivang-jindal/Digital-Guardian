@@ -202,6 +202,7 @@ Two open items on this section, both needing a decision rather than a fix:
 - [x] **Tested** Case lifecycle, including a caught schema bug where `reopened` was missing from the CHECK constraint
 - [x] **Implemented** A case is only created when the user asks; flagging alone records nothing about anyone
 - [x] **Implemented** Audit events record actions without storing message content
+- [x] **Implemented** Case detail with notes: the Moderate screen now exposes escalation, free-text notes and the full note history that the repository already supported but no interface reached. The `note` action records history without changing status - it previously fell through the reopen branch, so a note on a pending case threw and a note on a resolved case silently reopened it
 - [ ] **Not started** Organization-shared queues. Requires a server; out of scope for a local application
 - [ ] **Not started** Appeals workflow beyond simple reopen
 
