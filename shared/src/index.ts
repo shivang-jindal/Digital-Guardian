@@ -18,4 +18,5 @@ export * from "./email";
 export * from "./vpn";
 export * from "./features";
 export * from "./password";
+export * from "./backup";
 export * from "./ipc";

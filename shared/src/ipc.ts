@@ -87,6 +87,7 @@ import type {
   WindowsConnection,
   WindowsVpnAvailability,
 } from "./vpn";
+import type { BackupOutcome, RestoreOutcome } from "./backup";
 
 /** Canonical channel names. Never interpolate a channel from renderer input. */
 export const IPC = {
@@ -111,6 +112,10 @@ export const IPC = {
   settingsUpdate: "settings:update",
   dataClearHistory: "data:clear-history",
   dataExportAll: "data:export-all",
+  // Full-fidelity backup of the local database, and reading one back in.
+  // Both go through an OS file dialog, so the renderer never names a path.
+  dataBackupCreate: "data:backup-create",
+  dataBackupRestore: "data:backup-restore",
 
   checklistGet: "checklist:get",
   checklistUpdate: "checklist:update",
@@ -976,6 +981,19 @@ export interface NalorelApi {
   updateSettings(patch: Partial<Settings>): Promise<Settings>;
   clearHistory(): Promise<{ deleted: number }>;
   exportAllData(): Promise<{ path: string | null; count: number }>;
+  /**
+   * Write a full-fidelity backup of the local database through the OS save
+   * dialog. Cancelling is an outcome, not an error.
+   */
+  createBackup(): Promise<BackupOutcome>;
+  /**
+   * Merge a backup back in through the OS open dialog.
+   *
+   * Merge, never replace: existing rows are kept, so restoring the wrong file
+   * cannot destroy what is already there. Cancelling is an outcome, not an
+   * error.
+   */
+  restoreBackup(): Promise<RestoreOutcome>;
 
   getChecklist(): Promise<ChecklistItemView[]>;
   updateChecklist(request: z.infer<typeof updateChecklistSchema>): Promise<ChecklistItemView[]>;

@@ -460,6 +460,8 @@ export function createMockBridge(): NalorelApi {
     }),
     clearHistory: async () => ({ deleted: 0 }),
     exportAllData: async () => ({ path: null, count: 0 }),
+    createBackup: async () => ({ canceled: true as const }),
+    restoreBackup: async () => ({ canceled: true as const }),
 
     emailAnalyse: async () => PREVIEW_EMAIL,
     emailAnalyseText: async (source: string) => PREVIEW_EMAIL_PREVIEW(source),

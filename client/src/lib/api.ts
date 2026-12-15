@@ -162,6 +162,8 @@ export const api = {
   updateSettings: (patch: Partial<Settings>) => call((a) => a.updateSettings(patch)),
   clearHistory: () => call((a) => a.clearHistory()),
   exportAllData: () => call((a) => a.exportAllData()),
+  createBackup: () => call((a) => a.createBackup()),
+  restoreBackup: () => call((a) => a.restoreBackup()),
 
   getChecklist: () => call((a) => a.getChecklist()),
   updateChecklist: (request: { key: string; completed: boolean; note?: string | null }) =>

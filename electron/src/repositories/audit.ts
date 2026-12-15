@@ -28,7 +28,9 @@ export type AuditEvent =
   | "totp.added"
   | "totp.removed"
   | "external.ai.enabled"
-  | "external.fetch.enabled";
+  | "external.fetch.enabled"
+  | "data.backup.created"
+  | "data.backup.restored";
 
 export function recordAudit(
   db: Db,

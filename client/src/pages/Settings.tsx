@@ -33,6 +33,13 @@ export function Settings({
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [testing, setTesting] = useState<Record<string, string>>({});
 
+  // The date of the last backup, seeded from the status the shell already has
+  // and updated when a new one is written. Kept local so the Data card can
+  // report it without re-fetching the whole application status.
+  const [lastBackupAt, setLastBackupAt] = useState<string | null>(status?.lastBackupAt ?? null);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [restoreBusy, setRestoreBusy] = useState(false);
+
   const [signInLog, setSignInLog] = useState<Awaited<ReturnType<typeof api.getSignInLogConfig>> | null>(null);
   const [signInLogUrl, setSignInLogUrl] = useState("");
   const [testingLog, setTestingLog] = useState(false);
@@ -156,6 +163,55 @@ export function Settings({
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not clear your history.");
+    }
+  }
+
+  async function createBackup() {
+    setBackupBusy(true);
+    try {
+      const outcome = await api.createBackup();
+      if (outcome.canceled) {
+        setNotice("Backup cancelled.");
+        return;
+      }
+      const rows = outcome.result.tables.reduce((sum, t) => sum + t.rows, 0);
+      setLastBackupAt(outcome.result.createdAt);
+      setNotice(
+        `Backup written to ${outcome.result.filename}: ${rows} rows across ${outcome.result.tables.length} tables.`,
+      );
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not write the backup.");
+    } finally {
+      setBackupBusy(false);
+    }
+  }
+
+  async function restoreBackup() {
+    if (
+      !window.confirm(
+        "Restore a backup? Analyses, reports, cases and notes in it are added - existing ones are kept, never overwritten or deleted. Preferences and checklist entries in it replace the ones on this machine.",
+      )
+    ) {
+      return;
+    }
+    setRestoreBusy(true);
+    try {
+      const outcome = await api.restoreBackup();
+      if (outcome.canceled) {
+        setNotice("Restore cancelled.");
+        return;
+      }
+      const when = new Date(outcome.result.backupCreatedAt).toLocaleString();
+      setNotice(
+        `Restored the backup from ${when}: ${outcome.result.totalInserted} added, ${outcome.result.totalUpdated} replaced, ${outcome.result.totalSkipped} already present.`,
+      );
+      setError(null);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not restore that backup.");
+    } finally {
+      setRestoreBusy(false);
     }
   }
 
@@ -422,6 +478,32 @@ export function Settings({
             Exports contain the text you submitted, so treat them as private. Logs have credentials and message content
             redacted before they are written.
           </p>
+
+          <div className="mt-6 border-t border-line pt-5">
+            <h3 className="text-[13.5px] font-semibold">Backup and restore</h3>
+            <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">
+              A backup is one JSON file holding your analyses, reports, incident cases and notes, preferences, checklist
+              and activity log. Restoring adds content that is missing and keeps what is already here; preferences and
+              checklist entries are replaced by the backup&apos;s.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button variant="secondary" onClick={createBackup} loading={backupBusy}>
+                Create a backup
+              </Button>
+              <Button variant="secondary" onClick={restoreBackup} loading={restoreBusy}>
+                Restore a backup
+              </Button>
+            </div>
+            <p className="dg-hint">
+              Last backup: {lastBackupAt ? new Date(lastBackupAt).toLocaleString() : "never on this install"}.
+            </p>
+            <ScopeNotice>
+              Not included, because your operating system encrypts them for this machine only: API keys, the sign-in
+              session, your unlock passphrase, password-manager entries, authenticator secrets, the vault and licence
+              state. Quarantined files and VPN profiles live outside the database. A backup contains the text you
+              analysed - keep it somewhere you would keep that text.
+            </ScopeNotice>
+          </div>
         </Card>
 
         {/* Application */}

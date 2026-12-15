@@ -21,6 +21,8 @@ export type ErrorCode =
   | "provider_unavailable"
   | "provider_not_configured"
   | "analysis_failed"
+  | "invalid_backup"
+  | "backup_too_new"
   | "internal_error";
 
 const STATUS_BY_CODE: Record<ErrorCode, number> = {
@@ -37,6 +39,8 @@ const STATUS_BY_CODE: Record<ErrorCode, number> = {
   provider_unavailable: 503,
   provider_not_configured: 501,
   analysis_failed: 500,
+  invalid_backup: 422,
+  backup_too_new: 409,
   internal_error: 500,
 };
 

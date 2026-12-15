@@ -102,7 +102,7 @@ Test breakdown (counts as reported by vitest):
 - [x] **Implemented** Indexes on module/created, risk, status, expiry and idempotency
 - [x] **Tested** 23 database tests including constraint rejection and cascade
 - [x] **Implemented** Retention sweep on startup; temporary-file cleanup on startup
-- [ ] **Not started** Backup and restore tooling
+- [x] **Implemented** Backup and restore tooling: `data:backup-create` writes one inspectable JSON file of analyses, reports, cases, notes, preferences, checklist and the activity log through the OS save dialog; `data:backup-restore` merges it back through the OS open dialog. Content rows are never overwritten or deleted, preference rows are replaced by the backup's values, and a malformed or newer file changes nothing (one transaction, rolled back). Credentials, vault, authenticator secrets and the password manager are excluded, and the file says so. `AppStatus.lastBackupAt` now reports the real time instead of a hardcoded `null`. 12 tests in `backup.test.ts`.
 
 ---
 

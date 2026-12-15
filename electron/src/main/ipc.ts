@@ -232,6 +232,7 @@ import {
 import { recordAudit, recentAudit } from "../repositories/audit.js";
 import { inspectMedia } from "./media/inspect.js";
 import { checkExposure } from "./network/exposure.js";
+import { createBackup, lastBackupAt, restoreBackup } from "./backup.js";
 import {
   addAccount as addTotpAccount,
   codeFor as totpCodeFor,
@@ -542,7 +543,7 @@ export function registerIpcHandlers(): void {
       checklistCompleted: checklist.filter((i) => i.completed).length,
       checklistTotal: checklist.length,
       openModerationCases: listCases(db).filter((c) => !["resolved", "dismissed"].includes(c.status)).length,
-      lastBackupAt: null,
+      lastBackupAt: lastBackupAt(db),
     };
   }));
 
@@ -723,6 +724,47 @@ export function registerIpcHandlers(): void {
 
       await writeFile(result.filePath, JSON.stringify(payload, null, 2), "utf8");
       return { path: basename(result.filePath), count: analyses.total };
+    }),
+  );
+
+  // --- Backup and restore ------------------------------------------------
+  // Both paths come from the OS dialog, so the renderer cannot name a file to
+  // write over or read in. Restore merges rather than replaces - see backup.ts.
+  register(
+    IPC.dataBackupCreate,
+    handle(async (db) => {
+      const result = await dialog.showSaveDialog({
+        title: "Save a backup",
+        defaultPath: `digital-guardian-backup-${new Date().toISOString().slice(0, 10)}.json`,
+        filters: [{ name: "Digital Guardian backup", extensions: ["json"] }],
+      });
+      if (result.canceled || !result.filePath) return { canceled: true as const };
+
+      const backup = await createBackup(db, result.filePath, app.getVersion());
+      recordAudit(db, "data.backup.created", { meta: { tables: backup.tables.length } });
+      return { canceled: false as const, result: backup };
+    }),
+  );
+
+  register(
+    IPC.dataBackupRestore,
+    handle(async (db) => {
+      const picked = await dialog.showOpenDialog({
+        title: "Restore a backup",
+        properties: ["openFile"],
+        filters: [{ name: "Digital Guardian backup", extensions: ["json"] }],
+      });
+      if (picked.canceled || !picked.filePaths[0]) return { canceled: true as const };
+
+      const restored = await restoreBackup(db, picked.filePaths[0]);
+      recordAudit(db, "data.backup.restored", {
+        meta: {
+          inserted: restored.totalInserted,
+          updated: restored.totalUpdated,
+          skipped: restored.totalSkipped,
+        },
+      });
+      return { canceled: false as const, result: restored };
     }),
   );
 

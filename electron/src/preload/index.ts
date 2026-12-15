@@ -46,6 +46,8 @@ const api: NalorelApi = {
   updateSettings: (patch) => invoke(IPC.settingsUpdate, patch),
   clearHistory: () => invoke(IPC.dataClearHistory),
   exportAllData: () => invoke(IPC.dataExportAll),
+  createBackup: () => invoke(IPC.dataBackupCreate),
+  restoreBackup: () => invoke(IPC.dataBackupRestore),
 
   getChecklist: () => invoke(IPC.checklistGet),
   updateChecklist: (request) => invoke(IPC.checklistUpdate, request),
