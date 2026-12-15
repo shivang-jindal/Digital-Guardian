@@ -158,6 +158,14 @@ describe("supported tunnel types", () => {
  * returns a coherent answer, which no amount of unit testing can establish.
  */
 describe("Windows VPN availability (read-only)", () => {
+  /*
+   * These two drive real PowerShell, and the module gives each call 45 seconds
+   * before giving up (the cmdlets are slow to load on a busy or constrained
+   * machine). Vitest's 30-second default is shorter than that, so on a slow
+   * machine the test would time out before the code under test ever could -
+   * a failure of the harness, not of the product. The explicit timeout lets the
+   * function's own bound decide.
+   */
   it("returns a coherent answer on this machine", async () => {
     const { windowsAvailability } = await import("../src/main/vpn/windows.js");
     const availability = await windowsAvailability();
@@ -176,7 +184,7 @@ describe("Windows VPN availability (read-only)", () => {
 
     // Always stated, whether or not it is available.
     expect(availability.pptpReason).toMatch(/2012/);
-  });
+  }, 120_000);
 
   it("lists connections without throwing, on any platform", async () => {
     const { listWindowsConnections } = await import("../src/main/vpn/windows.js");
@@ -194,5 +202,5 @@ describe("Windows VPN availability (read-only)", () => {
         expect(typeof connection.status).toBe("string");
       }
     }
-  });
+  }, 120_000);
 });
