@@ -7,7 +7,7 @@
  * startup with no explanation is the worst possible failure for a security tool.
  */
 
-import { app, BrowserWindow, Menu, dialog } from "electron";
+import { app, BrowserWindow, Menu, dialog, session } from "electron";
 import { rmSync, existsSync, mkdirSync, cpSync } from "node:fs";
 import { join } from "node:path";
 // MUST stay the first import. ES module evaluation is depth-first in import
@@ -20,7 +20,7 @@ import { runMigrations } from "../database/migrate.js";
 import { seedChecklist } from "../repositories/checklist.js";
 import { sweepExpired } from "../repositories/analyses.js";
 import { registerIpcHandlers } from "./ipc.js";
-import { createMainWindow } from "./window.js";
+import { createMainWindow, isAppRendererUrl } from "./window.js";
 import { ensureDirs, tempDir } from "./paths.js";
 import { logger } from "./logger.js";
 import {
@@ -32,6 +32,8 @@ import {
 } from "./security/auth.js";
 import { recordSignIn } from "./security/signInLog.js";
 import { startProtectionMonitor } from "./scan/antivirus.js";
+import { stripDangerousSwitches } from "./security/commandLine.js";
+import { hardenSession } from "./security/session.js";
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -43,6 +45,17 @@ let mainWindow: BrowserWindow | null = null;
  * database landed under the raw package name until this was moved.
  */
 app.setName("Digital Guardian");
+
+// Force the OS sandbox for every renderer, regardless of per-window settings.
+// Must run before the app is ready.
+app.enableSandbox();
+
+// Remove launch switches that would re-enable remote debugging or weaken the
+// browser's same-origin and TLS protections. Logged, not silent.
+const removedSwitches = stripDangerousSwitches(app.commandLine);
+if (removedSwitches.length > 0) {
+  logger.warn("removed unsafe command-line switches", { switches: removedSwitches });
+}
 
 /**
  * The data directory is pinned rather than derived from the displayed name.
@@ -118,6 +131,22 @@ if (!gotLock) {
 async function startup(): Promise<void> {
   ensureDirs();
   clearTempFiles();
+
+  // Deny every web permission and device access for the renderer.
+  hardenSession(session.defaultSession);
+
+  // Belt and braces for any webContents created in future: no new windows,
+  // and no navigation away from the app's own renderer.
+  app.on("web-contents-created", (_event, contents) => {
+    contents.setWindowOpenHandler(() => ({ action: "deny" }));
+    const guard = (event: Electron.Event, url: string): void => {
+      if (isAppRendererUrl(url)) return;
+      event.preventDefault();
+      logger.warn("blocked navigation in web-contents guard", { url: new URL(url).protocol });
+    };
+    contents.on("will-navigate", guard);
+    contents.on("will-redirect", guard);
+  });
 
   const db = getDb();
   runMigrations(db);

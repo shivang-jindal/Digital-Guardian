@@ -1,5 +1,44 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+/**
+ * Inject a strict Content-Security-Policy into PRODUCTION html only.
+ *
+ * In development Vite serves inline scripts for React refresh, which a strict
+ * policy would block, so the meta tag is added at build time and never reaches
+ * the dev server.
+ *
+ * `connect-src` is limited to the account sign-in endpoints the renderer's SDK
+ * uses; everything else the app needs runs in the main process. `object-src`,
+ * `base-uri` and `form-action` are closed because nothing here needs plugins,
+ * a <base> tag, or form submission.
+ */
+function cspPlugin(): Plugin {
+  const csp = [
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https:",
+    "font-src 'self'",
+    "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://firebaseinstallations.googleapis.com",
+    "media-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-src 'none'",
+  ].join("; ");
+
+  return {
+    name: "dg-csp",
+    apply: "build",
+    transformIndexHtml(html) {
+      return html.replace(
+        "<head>",
+        `<head>\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`,
+      );
+    },
+  };
+}
 
 /**
  * Renderer build.
@@ -13,7 +52,7 @@ import { defineConfig } from "vite";
  * correctly inside the asar.
  */
 export default defineConfig(({ mode }) => ({
-  plugins: [react()],
+  plugins: [react(), cspPlugin()],
   base: "./",
   build: {
     outDir: "../electron/dist/renderer",

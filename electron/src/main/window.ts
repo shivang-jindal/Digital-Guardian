@@ -13,7 +13,8 @@
  */
 
 import { BrowserWindow, shell, app } from "electron";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { logger } from "./logger.js";
 
 /** The renderer bundle, loaded from disk in production and from Vite in dev. */
@@ -62,7 +63,7 @@ export function createMainWindow(): BrowserWindow {
     },
   });
 
-  hardenNavigation(window, isDev);
+  hardenNavigation(window);
 
   // Paint only once the first frame is ready: avoids a white flash and avoids
   // showing an unpainted frame to the user.
@@ -79,29 +80,60 @@ export function createMainWindow(): BrowserWindow {
   return window;
 }
 
-function hardenNavigation(window: BrowserWindow, isDev: boolean): void {
-  const appOrigin = new URL(RENDERER_DEV_URL).origin;
+/** The built renderer lives here in a packaged build. */
+const RENDERER_ROOT = resolve(join(__dirname, "..", "renderer"));
 
+/**
+ * Whether a URL is the application's own renderer.
+ *
+ * In development that means the Vite origin. In production it means a
+ * `file:` URL *inside the renderer directory* - not any file on disk. The
+ * preload bridge applies to every page this window loads, so allowing an
+ * arbitrary local HTML file would hand the privileged IPC surface to it.
+ */
+export function isAppRendererUrl(rawUrl: string): boolean {
+  let target: URL;
+  try {
+    target = new URL(rawUrl);
+  } catch {
+    return false;
+  }
+
+  if (!app.isPackaged) {
+    try {
+      return target.origin === new URL(RENDERER_DEV_URL).origin;
+    } catch {
+      return false;
+    }
+  }
+
+  if (target.protocol !== "file:") return false;
+  try {
+    const file = resolve(fileURLToPath(target));
+    return file.startsWith(RENDERER_ROOT + sep);
+  } catch {
+    return false;
+  }
+}
+
+function hardenNavigation(window: BrowserWindow): void {
   // Any attempt to open a new window is refused. There is no in-app browser.
   window.webContents.setWindowOpenHandler(({ url }) => {
     void openApprovedExternal(url);
     return { action: "deny" };
   });
 
-  window.webContents.on("will-navigate", (event, url) => {
-    const target = new URL(url);
-
-    const isAppPage =
-      isDev && target.origin === appOrigin
-        ? true
-        : !isDev && target.protocol === "file:";
-    if (isAppPage) return;
-
+  const guard = (event: Electron.Event, url: string): void => {
+    if (isAppRendererUrl(url)) return;
     // Anything else - a link inside fetched evidence, a redirect, an injected
     // anchor - is not allowed to replace the application window.
     event.preventDefault();
-    logger.warn("blocked navigation", { url: target.protocol });
-  });
+    logger.warn("blocked navigation", { url: new URL(url).protocol });
+  };
+
+  window.webContents.on("will-navigate", guard);
+  // A server redirect is the same threat as a link: both replace the document.
+  window.webContents.on("will-redirect", guard);
 
   // Block requests to privileged schemes from the page itself.
   window.webContents.on("will-attach-webview", (event) => {
