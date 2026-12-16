@@ -11,12 +11,13 @@ import { Button, Card, ErrorBanner, PageHeader, ScopeNotice, Spinner } from "../
 import { AnalysisResult } from "../components/AnalysisResult";
 import { ConsentToggle } from "./Detect";
 import { useAnalysis } from "../lib/useAnalysis";
+import { useAiConsent } from "../lib/useAiConsent";
 import { api } from "../lib/api";
 
 export function Verify() {
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<"claim" | "article">("claim");
-  const [allowAi, setAllowAi] = useState(false);
+  const [allowAi, setAllowAi] = useAiConsent();
   const [allowPageFetch, setAllowPageFetch] = useState(false);
   const [searchAvailable, setSearchAvailable] = useState<boolean | null>(null);
   const { run, result, error, busy, reset } = useAnalysis();
@@ -151,7 +152,7 @@ export function Verify() {
           {busy && <Spinner label="Looking for published sources" />}
           {!busy && !result && !error && (
             <div className="dg-card border-dashed">
- <p className="text-[13.5px] leading-relaxed text-ink-3">
+              <p className="text-[13.5px] leading-relaxed text-ink-3">
                 You will see the claim you checked, what the sources actually say, any disagreement between them, and a
                 list of what could not be determined.
               </p>

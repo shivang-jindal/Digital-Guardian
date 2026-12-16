@@ -15,11 +15,11 @@ import { Button, Card, EmptyState, ErrorBanner, PageHeader, SectionTitle, Spinne
 import { RiskBadge } from "../components/RiskBadge";
 
 const QUICK = [
-  { to: "/detect", label: "Check a link", body: "Scan a URL for phishing and scam indicators." },
-  { to: "/detect", label: "Review a message", body: "Check a suspicious message you received." },
+  { to: "/detect?mode=url", label: "Check a link", body: "Scan a URL for phishing and scam indicators." },
+  { to: "/detect?mode=message", label: "Review a message", body: "Check a suspicious message you received." },
   { to: "/verify", label: "Verify a claim", body: "Find out whether something online is true." },
-  { to: "/protect", label: "Read a privacy policy", body: "See what a service does with your data." },
-  { to: "/protect", label: "Security checklist", body: "Work through ten practical steps." },
+  { to: "/protect?tab=policy", label: "Read a privacy policy", body: "See what a service does with your data." },
+  { to: "/protect?tab=checklist", label: "Security checklist", body: "Work through ten practical steps." },
   { to: "/moderate", label: "Review an incident", body: "Look at a message that may be harmful." },
 ];
 

@@ -19,7 +19,7 @@ export function About({ status }: { status: AppStatus | null }) {
       <div className="space-y-5">
         <Card>
           <h2 className="dg-card-title">Digital Guardian</h2>
- <p className="mt-1 text-[13px] text-ink-4">
+          <p className="mt-1 text-[13px] text-ink-4">
             A safer way to navigate the digital world.
           </p>
           <p className="mt-4 text-[13.5px] leading-relaxed text-ink-2">
@@ -90,7 +90,7 @@ function Row({ label, value, note }: { label: string; value: string; note?: stri
   return (
     <div className="border-b border-line pb-3 last:border-0">
       <dt className="text-[13px] font-medium">{label}</dt>
- <dd className="mt-0.5 break-all text-[13px] text-ink-3">
+      <dd className="mt-0.5 break-all text-[13px] text-ink-3">
         {value}
         {note && <span className="mt-1 block text-[11.5px] leading-relaxed">{note}</span>}
       </dd>

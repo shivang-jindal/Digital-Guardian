@@ -173,7 +173,9 @@ export function SystemProtection() {
               )}
             </Card>
 
-            <ScopeNotice>{integrity?.note}</ScopeNotice>
+            {integrity && (
+              <ScopeNotice>{integrity.note}</ScopeNotice>
+            )}
           </>
         )}
       </div>

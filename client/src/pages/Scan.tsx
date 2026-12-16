@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, ErrorBanner, NoticeBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
 import { api } from "../lib/api";
+import { scanIntervalChoices, scanIntervalLabel } from "../lib/scanIntervals";
 import type { EngineStatus, QuarantineItem, ScanResult, ScheduleSettings } from "@nalorel/shared";
 
 export function Scan() {
@@ -63,9 +64,16 @@ export function Scan() {
       if (scan.verdict === "detected") {
         // Offer to act rather than acting. Moving a user's file without asking
         // would be a surprising and potentially destructive surprise.
-        const move = await api.scanQuarantineAdd(picked.path);
-        setNotice(move.message);
-        await load();
+        const move = window.confirm(
+          "A threat was detected. Move this file to quarantine now?\n\nIf you decline, it stays where it is and you can quarantine it from the list below.",
+        );
+        if (move) {
+          const result = await api.scanQuarantineAdd(picked.path);
+          setNotice(result.message);
+          await load();
+        } else {
+          setNotice("Threat detected. The file was left in place - quarantine it from the list below when you are ready.");
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "The scan could not run.");
@@ -95,6 +103,39 @@ export function Scan() {
       setError(err instanceof Error ? err.message : "Could not change the schedule.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function changeInterval(hours: number) {
+    setError(null);
+    try {
+      setSchedule(await api.scanScheduleSet({ intervalHours: hours }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not change the scan interval.");
+    }
+  }
+
+  async function restoreQuarantined(name: string) {
+    try {
+      const picked = await api.selectFile({ accept: ["*"], maxBytes: 0 });
+      if (picked.canceled || !picked.path) return;
+      setRestoreTarget(picked.path);
+      const move = await api.scanQuarantineRestore(name, picked.path);
+      setNotice(move.message);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not restore that file.");
+    }
+  }
+
+  async function deleteQuarantined(name: string) {
+    if (!window.confirm("Delete this permanently? It cannot be recovered.")) return;
+    try {
+      const gone = await api.scanQuarantineDelete(name);
+      setNotice(gone.message);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete that file.");
     }
   }
 
@@ -137,7 +178,7 @@ export function Scan() {
               <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border border-line px-4 py-3.5">
                 <div>
                   <div className="text-[13.5px] font-medium">{engine.name}</div>
- <div className="mt-0.5 text-[12.5px] text-ink-4">
+                  <div className="mt-0.5 text-[12.5px] text-ink-4">
                     {engine.available
                       ? engine.realTimeProtection === true
                         ? "Active, with real-time protection on"
@@ -177,11 +218,11 @@ export function Scan() {
             <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border border-line px-4 py-3.5">
               <div className="min-w-0">
                 <div className="text-[13.5px] font-medium">Not provided by Digital Guardian</div>
- <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-4">
+                <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-4">
                   {engine.realTimeScanningReason}
                 </p>
               </div>
- <span className="dg-badge dg-badge-neutral shrink-0">
+              <span className="dg-badge dg-badge-neutral shrink-0">
                 Unavailable
               </span>
             </div>
@@ -198,7 +239,7 @@ export function Scan() {
         {/* --- Scan a file ------------------------------------------------ */}
         <Card>
           <h2 className="dg-card-title">Scan a file</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Pick any file. If something is detected, you will be offered the chance to move it to quarantine.
           </p>
           <Button className="mt-4" loading={busy} disabled={!engine?.available} onClick={chooseFiles}>
@@ -245,7 +286,7 @@ export function Scan() {
                   {result.threats.map((threat) => (
                     <li key={threat.path + threat.name} className="text-[12.5px]">
                       <span className="font-medium">{threat.name}</span>
- <span className="ml-2 break-all font-mono text-[11.5px] text-ink-4">
+                      <span className="ml-2 break-all font-mono text-[11.5px] text-ink-4">
                         {threat.path}
                       </span>
                     </li>
@@ -259,7 +300,7 @@ export function Scan() {
         {/* --- Scheduled scans -------------------------------------------- */}
         <Card>
           <h2 className="dg-card-title">Scheduled scans</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Runs automatically in the background. It keeps working with this window closed.
           </p>
 
@@ -270,17 +311,17 @@ export function Scan() {
                   <div className="text-[13.5px] font-medium">
                     {schedule.enabled ? "Scheduled" : "Not scheduled"}
                   </div>
- <div className="mt-0.5 break-all text-[12.5px] text-ink-4">
+                  <div className="mt-0.5 break-all text-[12.5px] text-ink-4">
                     {schedule.targetPath ?? "No folder chosen yet"}
                   </div>
                   {schedule.enabled && schedule.nextRunAt && (
- <div className="mt-0.5 text-[12.5px] text-ink-4">
+                    <div className="mt-0.5 text-[12.5px] text-ink-4">
                       Every {schedule.intervalHours} hour{schedule.intervalHours === 1 ? "" : "s"} · next{" "}
                       {new Date(schedule.nextRunAt).toLocaleString()}
                     </div>
                   )}
                   {schedule.lastResult && (
- <div className="mt-0.5 text-[12.5px] text-ink-4">
+                    <div className="mt-0.5 text-[12.5px] text-ink-4">
                       Last run: {schedule.lastResult}
                     </div>
                   )}
@@ -299,14 +340,11 @@ export function Scan() {
                     id="scan-interval"
                     className="dg-input"
                     value={schedule.intervalHours}
-                    onChange={async (e) => {
-                      const next = await api.scanScheduleSet({ intervalHours: Number(e.target.value) });
-                      setSchedule(next);
-                    }}
+                    onChange={(e) => void changeInterval(Number(e.target.value))}
                   >
-                    {[1, 6, 12, 24, 168].map((hours) => (
+                    {scanIntervalChoices(schedule.intervalHours).map((hours) => (
                       <option key={hours} value={hours}>
-                        {hours === 168 ? "Every week" : `Every ${hours} hour${hours === 1 ? "" : "s"}`}
+                        {scanIntervalLabel(hours)}
                       </option>
                     ))}
                   </select>
@@ -341,25 +379,13 @@ export function Scan() {
                   <div className="flex shrink-0 gap-1.5">
                     <Button
                       variant="ghost"
-                      onClick={async () => {
-                        const picked = await api.selectFile({ accept: ["*"], maxBytes: 0 });
-                        if (picked.canceled || !picked.path) return;
-                        setRestoreTarget(picked.path);
-                        const move = await api.scanQuarantineRestore(item.name, picked.path);
-                        setNotice(move.message);
-                        await load();
-                      }}
+                      onClick={() => void restoreQuarantined(item.name)}
                     >
                       Restore
                     </Button>
                     <Button
                       variant="danger"
-                      onClick={async () => {
-                        if (!window.confirm("Delete this permanently? It cannot be recovered.")) return;
-                        const gone = await api.scanQuarantineDelete(item.name);
-                        setNotice(gone.message);
-                        await load();
-                      }}
+                      onClick={() => void deleteQuarantined(item.name)}
                     >
                       Delete
                     </Button>
@@ -374,7 +400,7 @@ export function Scan() {
         {/* --- Shredder ---------------------------------------------------- */}
         <Card>
           <h2 className="dg-card-title">File shredder</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Overwrites a file several times, then deletes it.
           </p>
           <Button className="mt-4" variant="secondary" loading={busy} onClick={shredFile}>

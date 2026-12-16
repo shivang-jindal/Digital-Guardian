@@ -18,13 +18,13 @@ import { api } from "../lib/api";
 import type { AuthVerdict, EmailAnalysis } from "@nalorel/shared";
 
 const VERDICT_STYLE: Record<AuthVerdict, string> = {
-  pass: "bg-brand-tint text-brand-tint-ink",
-  fail: "bg-danger-tint text-danger-tint-ink",
-  softfail: "bg-warn-tint text-warn-tint-ink",
-  neutral: "bg-sunk text-ink-3",
-  none: "bg-sunk text-ink-3",
-  tlderror: "bg-warn-tint text-warn-tint-ink",
-  unknown: "bg-sunk text-ink-3",
+  pass: "dg-badge-success",
+  fail: "dg-badge-danger",
+  softfail: "dg-badge-warn",
+  neutral: "dg-badge-neutral",
+  none: "dg-badge-neutral",
+  tlderror: "dg-badge-warn",
+  unknown: "dg-badge-neutral",
 };
 
 const ASSESSMENT: Record<EmailAnalysis["assessment"], { label: string; badge: string; rule: string }> = {
@@ -119,7 +119,7 @@ export function Email() {
 
           {mode === "file" ? (
             <>
- <p className="mt-4 text-[13.5px] leading-relaxed text-ink-3">
+              <p className="mt-4 text-[13.5px] leading-relaxed text-ink-3">
                 Open an <code className="font-mono">.eml</code> file. In most mail programs this is{" "}
                 <em>File → Save As</em>, or right-click the message and choose <em>Save</em>.
               </p>
@@ -129,7 +129,7 @@ export function Email() {
             </>
           ) : (
             <>
- <p className="mt-4 text-[13.5px] leading-relaxed text-ink-3">
+              <p className="mt-4 text-[13.5px] leading-relaxed text-ink-3">
                 Paste the raw source, including the header lines at the top. In most mail programs that is{" "}
                 <em>View → Message Source</em>.
               </p>
@@ -183,7 +183,7 @@ export function Email() {
                   ["Originating IP", result.originatingIp ?? "(not in the headers)"],
                 ].map(([label, value]) => (
                   <div key={label} className="flex flex-wrap gap-x-4 gap-y-1 py-2.5">
- <dt className="w-44 shrink-0 text-[12.5px] text-ink-4">{label}</dt>
+                    <dt className="w-44 shrink-0 text-[12.5px] text-ink-4">{label}</dt>
                     <dd className="min-w-0 flex-1 break-all font-mono text-[12px]">{value || "(none)"}</dd>
                   </div>
                 ))}
@@ -200,13 +200,13 @@ export function Email() {
             {/* --- Authentication ----------------------------------------- */}
             <Card>
               <h2 className="dg-card-title">Sender verification</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                 These results come from the receiving mail server, not from anything the sender wrote. A failure here is
                 evidence; a pass means the sender is who they claim, not that the message is safe.
               </p>
 
               {result.authentication.length === 0 ? (
- <p className="mt-4 text-[13.5px] text-ink-4">
+                <p className="mt-4 text-[13.5px] text-ink-4">
                   This message carries no SPF, DKIM or DMARC results.
                 </p>
               ) : (
@@ -216,12 +216,12 @@ export function Email() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[13.5px] font-medium uppercase">{auth.mechanism}</span>
                         <span
-                          className={`px-1.5 py-[1px] text-[10px] font-bold uppercase tracking-wider ${VERDICT_STYLE[auth.verdict]}`}
+                          className={`dg-badge ${VERDICT_STYLE[auth.verdict]}`}
                         >
                           {auth.verdict}
                         </span>
                       </div>
- <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
+                      <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
                         {auth.meaning}
                       </p>
                     </li>
@@ -246,11 +246,11 @@ export function Email() {
                         <span className="text-[13.5px] font-medium">{signal.title}</span>
                         <SeverityBadge severity={signal.severity} />
                       </div>
- <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
+                      <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
                         {signal.explanation}
                       </p>
                       {signal.evidence && (
- <p className="mt-1.5 break-all font-mono text-[11.5px] text-ink-4">{signal.evidence}</p>
+                        <p className="mt-1.5 break-all font-mono text-[11.5px] text-ink-4">{signal.evidence}</p>
                       )}
                       {signal.recommendedAction && (
                         <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-2">
@@ -291,7 +291,7 @@ export function Email() {
                           </span>
                         )}
                       </div>
- <p className="mt-1 text-[12px] text-ink-4">
+                      <p className="mt-1 text-[12px] text-ink-4">
                         {attachment.contentType}
                         {attachment.detectedKind ? ` · the bytes are ${attachment.detectedKind}` : ""}
                         {attachment.executableReason ? ` — ${attachment.executableReason}` : ""}
@@ -340,7 +340,7 @@ export function Email() {
                   {context.map((signal) => (
                     <li key={signal.id} className="border-l-2 border-line pl-3.5">
                       <div className="text-[13px] font-medium">{signal.title}</div>
- <p className="mt-1 text-[12.5px] leading-relaxed text-ink-4">
+                      <p className="mt-1 text-[12.5px] leading-relaxed text-ink-4">
                         {signal.explanation}
                       </p>
                     </li>
@@ -362,7 +362,7 @@ export function Email() {
             {result.limitations.length > 0 && (
               <Card>
                 <h2 className="dg-card-title">Limits of this check</h2>
- <ul className="mt-3 space-y-1.5 text-[12.5px] leading-relaxed text-ink-4">
+                <ul className="mt-3 space-y-1.5 text-[12.5px] leading-relaxed text-ink-4">
                   {result.limitations.map((limitation) => (
                     <li key={limitation}>— {limitation}</li>
                   ))}

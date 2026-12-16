@@ -24,6 +24,8 @@ import type { AuthenticatorEntry, TotpCode, TotpStoreStatus } from "@nalorel/sha
 
 interface CodeRow {
   code: TotpCode;
+  /** When the code was fetched, so the countdown stays honest on a throttled timer. */
+  fetchedAt: number;
 }
 
 export function Authenticator() {
@@ -47,12 +49,15 @@ export function Authenticator() {
   const loadCodes = useCallback(async (ids: string[]) => {
     const settled = await Promise.allSettled(ids.map((id) => api.getCurrentTotpCode(id)));
     const next: Record<string, CodeRow> = {};
+    const fetchedAt = Date.now();
     settled.forEach((result, index) => {
       const id = ids[index];
       if (!id) return;
-      if (result.status === "fulfilled") next[id] = { code: result.value };
+      if (result.status === "fulfilled") next[id] = { code: result.value, fetchedAt };
     });
-    setCodes(next);
+    // Merge rather than replace: a rollover refetches only the expired codes
+    // and must not blank the rows that are still valid.
+    setCodes((current) => ({ ...current, ...next }));
   }, []);
 
   const refresh = useCallback(async () => {
@@ -74,22 +79,26 @@ export function Authenticator() {
     void refresh();
   }, [refresh]);
 
-  // Tick once a second. Every displayed countdown comes down by one, and the
-  // ones that hit zero are refetched in one batch rather than one call each.
+  // Tick once a second. Every displayed countdown is recomputed from when its
+  // code was fetched rather than by subtracting one per tick, so a throttled
+  // background timer cannot leave a stale code looking valid. Expired codes are
+  // refetched in one batch rather than one call each.
   useEffect(() => {
     const timer = window.setInterval(() => {
       setCodes((current) => {
         const ids = Object.keys(current);
         if (ids.length === 0) return current;
 
+        const now = Date.now();
         const next: Record<string, CodeRow> = {};
         const expired: string[] = [];
         for (const id of ids) {
           const row = current[id];
           if (!row) continue;
-          const remaining = row.code.secondsRemaining - 1;
+          const elapsed = Math.floor((now - row.fetchedAt) / 1000);
+          const remaining = row.code.periodSeconds - elapsed;
           if (remaining <= 0) expired.push(id);
-          else next[id] = { code: { ...row.code, secondsRemaining: remaining } };
+          else next[id] = { ...row, code: { ...row.code, secondsRemaining: remaining } };
         }
         if (expired.length > 0) void loadCodes(expired);
         return next;

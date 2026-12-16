@@ -71,6 +71,8 @@ export function QRChecker() {
 
   const onInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    // Clear the picker so choosing the same image again still fires onChange.
+    e.target.value = "";
     if (file) void handleFile(file);
   };
 

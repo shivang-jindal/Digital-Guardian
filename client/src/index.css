@@ -88,6 +88,21 @@
   --warn-tint: 255 251 235; /* amber-50 */
   --warn-tint-ink: 146 64 14; /* amber-800 */
   --warn-tint-line: 253 230 138; /* amber-200 */
+
+  /*
+   * "High" severity sits between warning and danger, so it gets its own pair
+   * rather than sharing one with either neighbour - two adjacent steps that
+   * render identically are one step. Orange, because that is the gap between
+   * amber and red.
+   */
+  --high: 194 65 12; /* orange-700 */
+  --high-tint: 255 247 237; /* orange-50 */
+  --high-tint-ink: 154 52 18; /* orange-800 */
+  --high-tint-line: 254 215 170; /* orange-200 */
+
+  /* A solid danger block darkens on hover in light mode and lifts in dark,
+     where the base fill is already the darkest red that keeps white legible. */
+  --danger-fill-hover: 153 27 27; /* red-800 */
 }
 
 .dark {
@@ -127,6 +142,13 @@
   --warn-tint: 42 31 10;
   --warn-tint-ink: 252 211 77; /* amber-300 */
   --warn-tint-line: 69 49 15;
+
+  --high: 251 146 60; /* orange-400 */
+  --high-tint: 43 20 8;
+  --high-tint-ink: 253 186 116; /* orange-300 */
+  --high-tint-line: 67 20 7;
+
+  --danger-fill-hover: 220 38 38; /* red-600: lighter reads as raised on black */
 }
 
 @layer base {
@@ -300,5 +322,11 @@
   /* The heading inside a card, repeated often enough to be worth naming. */
   .dg-card-title {
     @apply text-[15px] font-semibold text-ink;
+  }
+
+  /* A quieter section label than the eyebrow: no accent rule, for headings
+     inside an already-headed card (the analysis result sections). */
+  .dg-subhead {
+    @apply text-[11px] font-semibold uppercase tracking-wider text-ink-4;
   }
 }

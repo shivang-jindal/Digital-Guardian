@@ -31,13 +31,13 @@ import type {
 
 type Tab = "monitor" | "shield" | "scan" | "report" | "blocklist" | "signatures" | "suppressions" | "quarantine" | "firewall";
 
-const severityClass: Record<string, string> = {
-  malicious: "bg-danger-tint text-danger-tint-ink",
-  suspicious: "bg-warn-tint text-warn-tint-ink",
-  info: "bg-sunk text-ink-3",
-  high: "bg-danger-tint text-danger-tint-ink",
-  medium: "bg-warn-tint text-warn-tint-ink",
-  low: "bg-sunk text-ink-3",
+const severityTone: Record<string, string> = {
+  malicious: "dg-badge-danger",
+  suspicious: "dg-badge-warn",
+  info: "dg-badge-neutral",
+  high: "dg-badge-danger",
+  medium: "dg-badge-warn",
+  low: "dg-badge-neutral",
 };
 
 export function OurShield() {
@@ -393,13 +393,15 @@ export function OurShield() {
           </p>
         </Card>
 
-        <div className="flex gap-1 border-b border-line">
+        <div className="flex flex-wrap gap-1 border-b border-line">
           {tabs.map((t) => (
             <button
               key={t.id}
+              type="button"
+              aria-pressed={tab === t.id}
               onClick={() => setTab(t.id)}
               className={`border-b-2 px-3 py-2 text-[13px] font-medium transition-colors ${
-                tab === t.id ? "border-accent text-ink" : "border-transparent text-ink-4 hover:text-ink-3"
+                tab === t.id ? "border-brand text-ink" : "border-transparent text-ink-4 hover:text-ink"
               }`}
             >
               {t.label}
@@ -413,7 +415,7 @@ export function OurShield() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="dg-card-title">Protection Service</h2>
                 <span className={`dg-badge ${protection?.running ? "dg-badge-success" : "dg-badge-neutral"}`}>
-                  {protection?.running ? "running" : "stopped"}
+                  {protection ? (protection.running ? "running" : "stopped") : "unavailable"}
                 </span>
               </div>
               <p className="mt-1 text-[13px] text-ink-3">
@@ -446,7 +448,7 @@ export function OurShield() {
               <p className="mt-3 text-[12px] text-ink-4">
                 {protection?.lastRunAt ? `Last check ${new Date(protection.lastRunAt).toLocaleString()} · ${protection.processesChecked} processes · ${protection.connectionsChecked} connections` : "No check has run yet."}
               </p>
-              <ScopeNotice>{protection?.note}</ScopeNotice>
+              <ScopeNotice>{protection ? protection.note : "The protection service state could not be read."}</ScopeNotice>
             </Card>
 
             <Card>
@@ -490,8 +492,8 @@ export function OurShield() {
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="dg-card-title">Real-time file shield</h2>
-              <span className={`dg-badge ${shield?.running ? "dg-badge-success" : "dg-badge-neutral"}`}>
-                {shield?.running ? "active" : "stopped"}
+              <span className={`dg-badge ${shield ? (shield.running ? "dg-badge-success" : "dg-badge-neutral") : "dg-badge-neutral"}`}>
+                {shield ? (shield.running ? "active" : "stopped") : "unavailable"}
               </span>
             </div>
             <p className="mt-1 text-[13px] text-ink-3">
@@ -501,7 +503,12 @@ export function OurShield() {
             <div className="mt-4 flex flex-wrap gap-2">
               <Button variant="secondary" onClick={() => void addShieldFolder()} loading={busy}>Add folder to protect…</Button>
               <label className="flex items-center gap-2 text-[12.5px] text-ink-3">
-                <input type="checkbox" checked={autoQuarantine} onChange={(e) => setAutoQuarantine(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={autoQuarantine}
+                  onChange={(e) => setAutoQuarantine(e.target.checked)}
+                  className="h-4 w-4 accent-brand"
+                />
                 Auto-quarantine on signature match
               </label>
             </div>
@@ -568,7 +575,7 @@ export function OurShield() {
                   <li key={item.id} className="py-3.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[13.5px] font-medium text-ink">{item.detected}</span>
-                      <span className={`px-1.5 py-[2px] text-[10px] font-bold uppercase tracking-wide ${severityClass[item.confidence] ?? "bg-sunk text-ink-3"}`}>
+                      <span className={`dg-badge ${severityTone[item.confidence] ?? "dg-badge-neutral"}`}>
                         {item.confidence} confidence
                       </span>
                     </div>
@@ -684,7 +691,7 @@ export function OurShield() {
                     {scan.detections.map((d, i) => (
                       <li key={`${d.rule}-${d.path}-${i}`} className="py-3">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className={`px-2 py-[2px] text-[10px] font-bold uppercase tracking-wide ${severityClass[d.severity] ?? ""}`}>
+                          <span className={`dg-badge ${severityTone[d.severity] ?? "dg-badge-neutral"}`}>
                             {d.severity}
                           </span>
                           <span className="text-[13px] font-medium text-ink">{d.name}</span>

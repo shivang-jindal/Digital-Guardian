@@ -20,6 +20,7 @@ export function Hardening() {
   const [quiet, setQuiet] = useState<QuietModeState | null>(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [quietBusy, setQuietBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -59,6 +60,7 @@ export function Hardening() {
 
   async function toggleQuiet() {
     if (!quiet) return;
+    setQuietBusy(true);
     setError(null);
     try {
       const result = await api.quietModeSet({ enabled: !quiet.enabled });
@@ -66,6 +68,8 @@ export function Hardening() {
       setQuiet(await api.quietModeGet());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not change quiet mode.");
+    } finally {
+      setQuietBusy(false);
     }
   }
 
@@ -93,7 +97,12 @@ export function Hardening() {
                     stays fully active — this only reduces noise.
                   </p>
                 </div>
-                <Button onClick={toggleQuiet} variant={quiet?.enabled ? "secondary" : "primary"}>
+                <Button
+                  onClick={toggleQuiet}
+                  loading={quietBusy}
+                  disabled={!quiet}
+                  variant={quiet?.enabled ? "secondary" : "primary"}
+                >
                   {quiet?.enabled ? "Turn off quiet mode" : "Shut up (enable quiet mode)"}
                 </Button>
               </div>
@@ -145,14 +154,16 @@ export function Hardening() {
               )}
             </Card>
 
-            <ScopeNotice>
-              {audit?.limitations.map((l, i) => (
-                <span key={i}>
-                  {l}
-                  {i < audit.limitations.length - 1 ? <br /> : null}
-                </span>
-              ))}
-            </ScopeNotice>
+            {audit && (
+              <ScopeNotice>
+                {audit.limitations.map((l, i) => (
+                  <span key={i}>
+                    {l}
+                    {i < audit.limitations.length - 1 ? <br /> : null}
+                  </span>
+                ))}
+              </ScopeNotice>
+            )}
           </>
         )}
       </div>

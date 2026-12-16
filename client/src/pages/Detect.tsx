@@ -7,18 +7,32 @@
  * third party" is not a decision anyone should be making once in March.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button, Card, ErrorBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
 import { AnalysisResult } from "../components/AnalysisResult";
 import { useAnalysis } from "../lib/useAnalysis";
+import { useAiConsent } from "../lib/useAiConsent";
 
 type Mode = "url" | "message";
 
 export function Detect() {
-  const [mode, setMode] = useState<Mode>("url");
+  const [searchParams] = useSearchParams();
+  const [mode, setMode] = useState<Mode>(() => (searchParams.get("mode") === "message" ? "message" : "url"));
   const [input, setInput] = useState("");
-  const [allowAi, setAllowAi] = useState(false);
+  const [allowAi, setAllowAi] = useAiConsent();
   const { run, result, error, busy, reset } = useAnalysis();
+
+  // The dashboard's quick actions link straight to a mode. Following one while
+  // this page is already open changes only the query string, so the mode is
+  // synced from it rather than read once on mount.
+  const modeParam = searchParams.get("mode");
+  useEffect(() => {
+    if (modeParam === "url" || modeParam === "message") {
+      setMode(modeParam);
+      reset();
+    }
+  }, [modeParam, reset]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -117,7 +131,7 @@ export function Detect() {
           {busy && <Spinner label="Running local and configured checks" />}
           {!busy && !result && !error && (
             <div className="dg-card border-dashed">
- <p className="text-[13.5px] leading-relaxed text-ink-3">
+              <p className="text-[13.5px] leading-relaxed text-ink-3">
                 Results appear here. Every finding lists the specific indicator that produced it, and anything the
                 checks could not determine is listed explicitly.
               </p>

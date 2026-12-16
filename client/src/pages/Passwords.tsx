@@ -17,7 +17,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Button, Card, EmptyState, NoticeBanner, PageHeader, ScopeNotice } from "../components/ui";
+import { Button, Card, EmptyState, ErrorBanner, NoticeBanner, PageHeader, ScopeNotice } from "../components/ui";
 import { SeverityBadge } from "../components/RiskBadge";
 import { api } from "../lib/api";
 import type { PasswordSummary, PasswordDetail } from "@nalorel/shared";
@@ -56,7 +56,7 @@ export function Passwords() {
   const [detail, setDetail] = useState<PasswordDetail | null>(null);
   const [form, setForm] = useState({ title: "", site: "", username: "", password: "", notes: "" });
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
 
   const loadEntries = useCallback(async () => {
     try {
@@ -85,7 +85,9 @@ export function Passwords() {
           notes: result.entry.notes,
         });
       }
-      else setMessage(result.message);
+      else setMessage({ text: result.message, ok: false });
+    } catch (err) {
+      setMessage({ text: err instanceof Error ? err.message : "Could not open that entry.", ok: false });
     } finally {
       setBusy(false);
     }
@@ -98,12 +100,14 @@ export function Passwords() {
       const result = detail
         ? await api.passwordUpdate({ id: detail.id, ...form })
         : await api.passwordAdd(form);
-      setMessage(result.message);
+      setMessage({ text: result.message, ok: result.ok });
       if (result.ok) {
         setForm({ title: "", site: "", username: "", password: "", notes: "" });
         setDetail(null);
         await loadEntries();
       }
+    } catch (err) {
+      setMessage({ text: err instanceof Error ? err.message : "Could not save that entry.", ok: false });
     } finally {
       setBusy(false);
     }
@@ -114,11 +118,13 @@ export function Passwords() {
     setBusy(true);
     try {
       const result = await api.passwordDelete({ id });
-      setMessage(result.message);
+      setMessage({ text: result.message, ok: result.ok });
       if (result.ok) {
         setDetail(null);
         await loadEntries();
       }
+    } catch (err) {
+      setMessage({ text: err instanceof Error ? err.message : "Could not delete that entry.", ok: false });
     } finally {
       setBusy(false);
     }
@@ -178,7 +184,7 @@ export function Passwords() {
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <span
-                  className={`inline-flex items-center border px-2 py-[3px] text-[11px] font-semibold uppercase tracking-wide ${tone.chip}`}
+                  className={`dg-badge ${tone.chip}`}
                 >
                   {audit.label}
                 </span>
@@ -317,7 +323,7 @@ export function Passwords() {
             Entries stay on this device and are protected by its secure storage. Nothing is uploaded or synchronised.
           </p>
 
-          {message && <NoticeBanner>{message}</NoticeBanner>}
+          {message && (message.ok ? <NoticeBanner>{message.text}</NoticeBanner> : <ErrorBanner message={message.text} />)}
 
           <div className="mt-4 grid gap-2">
             <input

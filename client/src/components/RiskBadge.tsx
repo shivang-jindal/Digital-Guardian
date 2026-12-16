@@ -98,7 +98,7 @@ export function SeverityBadge({ severity }: { severity: string }) {
     info: "border-rule bg-surface text-ink-3 dark:bg-sunk",
     low: "border-brand-tint-line bg-brand-tint text-brand-tint-ink",
     medium: "border-warn-tint-line bg-warn-tint text-warn-tint-ink",
-    high: "border-orange-300 bg-orange-50 text-orange-800 dark:border-orange-800 dark:bg-orange-950 dark:text-orange-300",
+    high: "border-high-tint-line bg-high-tint text-high-tint-ink",
     critical: "border-danger-tint-line bg-danger-tint text-danger-tint-ink",
   };
   return (

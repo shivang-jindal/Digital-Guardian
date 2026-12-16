@@ -9,21 +9,31 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Button, Card, ErrorBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
 import { AnalysisResult } from "../components/AnalysisResult";
 import { ConsentToggle } from "./Detect";
 import { useAnalysis } from "../lib/useAnalysis";
+import { useAiConsent } from "../lib/useAiConsent";
 import { api } from "../lib/api";
 import type { ChecklistItemView } from "../lib/api";
 
 type Tab = "policy" | "checklist";
 
 export function Protect() {
-  const [tab, setTab] = useState<Tab>("policy");
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(() => (searchParams.get("tab") === "checklist" ? "checklist" : "policy"));
   const [policy, setPolicy] = useState("");
-  const [allowAi, setAllowAi] = useState(false);
+  const [allowAi, setAllowAi] = useAiConsent();
   const [fileNote, setFileNote] = useState<string | null>(null);
   const { run, result, error, busy, reset } = useAnalysis();
+
+  // Quick actions from the dashboard land on a specific tab; sync it when the
+  // query string changes while the page is already mounted.
+  const tabParam = searchParams.get("tab");
+  useEffect(() => {
+    if (tabParam === "policy" || tabParam === "checklist") setTab(tabParam);
+  }, [tabParam]);
 
   const [items, setItems] = useState<ChecklistItemView[]>([]);
   const [checklistError, setChecklistError] = useState<string | null>(null);
@@ -151,7 +161,7 @@ export function Protect() {
             {busy && <Spinner label="Reading the policy" />}
             {!busy && !result && !error && (
               <div className="dg-card border-dashed">
- <p className="text-[13.5px] leading-relaxed text-ink-3">
+                <p className="text-[13.5px] leading-relaxed text-ink-3">
                   The summary covers what is collected, why, who it is shared with, how long it is kept, and which
                   controls you are offered.
                 </p>

@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, EmptyState, ErrorBanner, NoticeBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
 import { api } from "../lib/api";
+import { scanIntervalChoices, scanIntervalLabel } from "../lib/scanIntervals";
 import type {
   AntivirusOverview,
   FullScanStatus,
@@ -267,11 +268,11 @@ export function Antivirus() {
                         value={schedule.intervalHours}
                         onChange={(e) => void updateSchedule({ intervalHours: Number(e.target.value) })}
                       >
-                        <option value={6}>6 hours</option>
-                        <option value={12}>12 hours</option>
-                        <option value={24}>24 hours</option>
-                        <option value={72}>3 days</option>
-                        <option value={168}>1 week</option>
+                        {scanIntervalChoices(schedule.intervalHours).map((hours) => (
+                          <option key={hours} value={hours}>
+                            {scanIntervalLabel(hours)}
+                          </option>
+                        ))}
                       </select>
                     </label>
                   </div>

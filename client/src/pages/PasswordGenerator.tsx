@@ -93,6 +93,7 @@ export function PasswordGenerator() {
               <label className="flex items-center gap-2 text-[13.5px] text-ink-2">
                 <input
                   type="radio"
+                  name="generator-mode"
                   checked={!passphrase}
                   onChange={() => setPassphrase(false)}
                   className="h-4 w-4 accent-brand"
@@ -102,6 +103,7 @@ export function PasswordGenerator() {
               <label className="flex items-center gap-2 text-[13.5px] text-ink-2">
                 <input
                   type="radio"
+                  name="generator-mode"
                   checked={passphrase}
                   onChange={() => setPassphrase(true)}
                   className="h-4 w-4 accent-brand"

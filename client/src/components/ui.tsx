@@ -32,8 +32,7 @@ const VARIANTS: Record<Variant, string> = {
     "disabled:border-line disabled:text-ink-5",
   ghost: "text-ink-3 hover:bg-sunk hover:text-ink disabled:text-ink-5",
   danger:
-    "bg-danger-fill text-white hover:bg-red-800 " +
-    "dark:hover:bg-red-700 " +
+    "bg-danger-fill text-white hover:bg-danger-fill-hover " +
     "disabled:bg-danger-tint disabled:text-danger-tint-ink",
 };
 

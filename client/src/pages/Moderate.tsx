@@ -8,16 +8,17 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, ErrorBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
+import { Button, Card, ErrorBanner, NoticeBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
 import { AnalysisResult } from "../components/AnalysisResult";
 import { ConsentToggle } from "./Detect";
 import { useAnalysis } from "../lib/useAnalysis";
+import { useAiConsent } from "../lib/useAiConsent";
 import { api } from "../lib/api";
 import type { ModerationCaseView } from "../lib/api";
 
 export function Moderate() {
   const [input, setInput] = useState("");
-  const [allowAi, setAllowAi] = useState(false);
+  const [allowAi, setAllowAi] = useAiConsent();
   const { run, result, error, busy, reset } = useAnalysis();
 
   const [cases, setCases] = useState<ModerationCaseView[]>([]);
@@ -150,14 +151,7 @@ export function Moderate() {
             </form>
           </Card>
 
-          {notice && (
-            <p
-              role="status"
-              className="border-l-2 border-brand bg-brand-tint px-4 py-2.5 text-[13.5px] text-brand-tint-ink"
-            >
-              {notice}
-            </p>
-          )}
+          {notice && <NoticeBanner>{notice}</NoticeBanner>}
 
           <ScopeNotice>
             Quoting abuse to report it, criticising it or discussing it is not the same as sending it. Context changes
@@ -276,7 +270,7 @@ export function Moderate() {
           {busy && <Spinner label="Reading the message" />}
           {!busy && !result && !error && (
             <div className="dg-card border-dashed">
- <p className="text-[13.5px] leading-relaxed text-ink-3">
+              <p className="text-[13.5px] leading-relaxed text-ink-3">
                 Results distinguish what was literally observed from what was inferred, and list the context a reviewer
                 would need before acting.
               </p>

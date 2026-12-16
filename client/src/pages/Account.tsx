@@ -201,7 +201,7 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
         <Card>
           <h2 className="dg-card-title">Status</h2>
           {!status ? (
- <p className="mt-2 text-[13.5px] text-ink-3">Checking…</p>
+            <p className="mt-2 text-[13.5px] text-ink-3">Checking…</p>
           ) : status.signedIn ? (
             <>
               <div className="mt-4 flex items-center gap-3.5">
@@ -211,7 +211,7 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
                 <div>
                   <div className="text-[14px] font-medium">{status.displayName ?? "Signed in"}</div>
                   {status.email && (
- <div className="text-[12px] text-ink-4">
+                    <div className="text-[12px] text-ink-4">
                       {status.email}
                       {status.emailVerified ? " · verified by Google" : " · not verified by Google"}
                     </div>
@@ -226,7 +226,7 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
             </>
           ) : (
             <>
- <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">
+              <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">
                 {status.unavailableReason ?? "Not signed in."}
               </p>
               <div className="mt-5">
@@ -380,7 +380,7 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
 
             {!status.configured && !editing && (
               <>
- <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">
+                <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">
                   Paste the web configuration from your account provider. These values are not secrets — they identify
                   the project and are designed to ship in a client. Never paste a private server key here.
                 </p>
@@ -447,10 +447,20 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
             )}
 
             {status.configured && !editing && (
- <p className="mt-2 text-[13px] text-ink-4">
-                Using the built-in account configuration. Change it if you
-                are deploying your own build.
-              </p>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[13px] text-ink-4">
+                  Using the built-in account configuration. Change it if you are deploying your own build.
+                </p>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setDraft(config ?? EMPTY);
+                    setEditing(true);
+                  }}
+                >
+                  Edit configuration
+                </Button>
+              </div>
             )}
           </Card>
         )}

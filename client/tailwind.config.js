@@ -58,6 +58,7 @@ export default {
         // product's identity, so it cannot also mean "passed".
         danger: "rgb(var(--danger) / <alpha-value>)",
         "danger-fill": "rgb(var(--danger-fill) / <alpha-value>)",
+        "danger-fill-hover": "rgb(var(--danger-fill-hover) / <alpha-value>)",
         "danger-tint": "rgb(var(--danger-tint) / <alpha-value>)",
         "danger-tint-ink": "rgb(var(--danger-tint-ink) / <alpha-value>)",
         "danger-tint-line": "rgb(var(--danger-tint-line) / <alpha-value>)",
@@ -66,6 +67,12 @@ export default {
         "warn-tint": "rgb(var(--warn-tint) / <alpha-value>)",
         "warn-tint-ink": "rgb(var(--warn-tint-ink) / <alpha-value>)",
         "warn-tint-line": "rgb(var(--warn-tint-line) / <alpha-value>)",
+
+        // The step between warning and danger, used by finding severity.
+        high: "rgb(var(--high) / <alpha-value>)",
+        "high-tint": "rgb(var(--high-tint) / <alpha-value>)",
+        "high-tint-ink": "rgb(var(--high-tint-ink) / <alpha-value>)",
+        "high-tint-line": "rgb(var(--high-tint-line) / <alpha-value>)",
       },
       fontFamily: {
         sans: [

@@ -37,16 +37,23 @@ export function Protection() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const [system, setSystem] = useState<SystemFilterStatus | null>(null);
+  const [systemError, setSystemError] = useState<string | null>(null);
   const [selfTest, setSelfTest] = useState<FilterSelfTest | null>(null);
   const [testing, setTesting] = useState(false);
 
   const loadSystem = useCallback(async () => {
     try {
       setSystem(await api.protectSystemStatus());
-    } catch {
-      // Not worth an error banner: the page scan works regardless, and a
-      // missing system status should not look like the whole feature failed.
+      setSystemError(null);
+    } catch (err) {
+      // Not worth stopping the page for - the page scan works regardless -
+      // but the status panel must not spin forever as if it were still loading.
       setSystem(null);
+      setSystemError(
+        err instanceof Error
+          ? err.message
+          : "The system filter status could not be read.",
+      );
     }
   }, []);
 
@@ -135,7 +142,7 @@ export function Protection() {
 
         <Card>
           <h2 className="dg-card-title">Scan a page</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Digital Guardian fetches the page through its guarded fetcher, lists every third-party request it makes, and removes
             the ones that are advertising or tracking.
           </p>
@@ -175,7 +182,7 @@ export function Protection() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h2 className="dg-card-title truncate">{page.report.pageHost || url}</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                     {page.report.blockedCount === 0 ? (
                       page.report.trackersPresent ? (
                         <>Nothing was removed, but this page still contacts {page.report.trackerCount} known tracker{page.report.trackerCount === 1 ? "" : "s"}.</>
@@ -222,7 +229,7 @@ export function Protection() {
                             {CATEGORY_LABEL[request.category]}
                           </span>
                         )}
- <span className="text-[12px] text-ink-4">{request.reason}</span>
+                        <span className="text-[12px] text-ink-4">{request.reason}</span>
                       </span>
                     </li>
                   ))}
@@ -233,7 +240,7 @@ export function Protection() {
             {allowed.length > 0 && (
               <Card>
                 <h2 className="dg-card-title">Left in place</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                   Third-party requests that were not blocked. These are either first-party services or content the page
                   needs to display properly.
                 </p>
@@ -241,7 +248,7 @@ export function Protection() {
                   {allowed.map((request) => (
                     <li key={request.url} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
                       <span className="min-w-0 break-all font-mono text-[12px]">{request.host}</span>
- <span className="shrink-0 text-[12px] text-ink-4">{request.reason}</span>
+                      <span className="shrink-0 text-[12px] text-ink-4">{request.reason}</span>
                     </li>
                   ))}
                 </ul>
@@ -251,7 +258,7 @@ export function Protection() {
             {page.text && (
               <Card>
                 <h2 className="dg-card-title">Page text after removal</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                   Derived from the cleaned document, so text belonging to something removed cannot appear here.
                 </p>
                 <pre className="mt-4 max-h-96 overflow-auto whitespace-pre-wrap border border-line bg-sunk p-4 font-mono text-[12px] leading-relaxed text-ink-2">
@@ -267,13 +274,19 @@ export function Protection() {
 
         <Card>
           <h2 className="dg-card-title">Block it everywhere</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             The scan above only affects pages Digital Guardian reads. The system filter blocks the same requests in Chrome,
             Firefox and everything else on this machine, by adding them to the hosts file.
           </p>
 
           {!system ? (
-            <Spinner label="Checking the system filter" />
+            systemError ? (
+              <div className="mt-3">
+                <ErrorBanner message={systemError} onRetry={() => void loadSystem()} />
+              </div>
+            ) : (
+              <Spinner label="Checking the system filter" />
+            )
           ) : (
             <>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-line px-4 py-3.5">
@@ -281,7 +294,7 @@ export function Protection() {
                   <div className="text-[13.5px] font-medium">
                     {system.installed ? "Installed" : "Not installed"}
                   </div>
- <div className="mt-0.5 text-[12.5px] text-ink-4">
+                  <div className="mt-0.5 text-[12.5px] text-ink-4">
                     {system.hostnameCount.toLocaleString()} hosts would be blocked
                     {system.unrepresentableRules > 0 && (
                       <> · {system.unrepresentableRules.toLocaleString()} rules cannot be expressed in DNS</>
@@ -314,7 +327,7 @@ export function Protection() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="text-[13.5px] font-medium">Is it actually working?</div>
- <p className="mt-1 text-[12.5px] leading-relaxed text-ink-4">
+                    <p className="mt-1 text-[12.5px] leading-relaxed text-ink-4">
                       Resolves hosts that are on the blocklist. If they come back, something is letting them through.
                     </p>
                   </div>
@@ -355,13 +368,13 @@ export function Protection() {
                         {selfTest.explanation}
                       </p>
                       {selfTest.remedy && (
- <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
+                        <p className="mt-2 text-[12.5px] leading-relaxed text-ink-4">
                           <span className="font-medium">What to do: </span>
                           {selfTest.remedy}
                         </p>
                       )}
                       {selfTest.leaked.length > 0 && (
- <p className="mt-2 font-mono text-[11.5px] break-all text-ink-4">
+                        <p className="mt-2 font-mono text-[11.5px] break-all text-ink-4">
                           Got through: {selfTest.leaked.join(", ")}
                         </p>
                       )}

@@ -152,12 +152,12 @@ export function Media() {
                   </p>
                 </div>
                 <span
-                  className={`shrink-0 border px-2.5 py-1 text-[11.5px] font-semibold uppercase tracking-wide ${
+                  className={`shrink-0 dg-badge ${
                     inspection.executable
                       ? "dg-badge-danger"
                       : inspection.typeMismatch
                         ? "dg-badge-warn"
-                        : "border-rule text-ink-3"
+                        : "dg-badge-neutral"
                   }`}
                 >
                   {inspection.actualKind}

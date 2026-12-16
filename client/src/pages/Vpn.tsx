@@ -52,6 +52,8 @@ export function Vpn() {
   const [pickedProtocol, setPickedProtocol] = useState<string>("");
 
   const [winAvailable, setWinAvailable] = useState<WindowsVpnAvailability | null>(null);
+  const [winError, setWinError] = useState<string | null>(null);
+  const [providersError, setProvidersError] = useState<string | null>(null);
   const [winConnections, setWinConnections] = useState<WindowsConnection[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
@@ -84,10 +86,13 @@ export function Vpn() {
     try {
       const available = await api.vpnWindowsAvailability();
       setWinAvailable(available);
+      setWinError(null);
       setWinConnections(available.available ? await api.vpnWindowsList() : []);
-    } catch {
-      // Absence here is not an error: the config-checking half still works.
+    } catch (err) {
+      // Absence here is not fatal: the config-checking half still works. But it
+      // must read as unavailable rather than as an endless "checking" state.
       setWinAvailable(null);
+      setWinError(err instanceof Error ? err.message : "Windows VPN status could not be read.");
     }
   }, []);
 
@@ -96,9 +101,11 @@ export function Vpn() {
       const result = await api.vpnProviders();
       setProviders(result.providers);
       setProtocolInfo(result.protocols);
-    } catch {
+      setProvidersError(null);
+    } catch (err) {
       setProviders([]);
       setProtocolInfo([]);
+      setProvidersError(err instanceof Error ? err.message : "The VPN provider catalogue could not be loaded.");
     }
   }, []);
 
@@ -207,7 +214,7 @@ export function Vpn() {
         {/* --- The honest opening ------------------------------------------ */}
         <Card>
           <h2 className="dg-card-title">What this does, and does not do</h2>
- <ul className="mt-4 space-y-2.5 text-[13.5px] leading-relaxed text-ink-3">
+          <ul className="mt-4 space-y-2.5 text-[13.5px] leading-relaxed text-ink-3">
             <li>
               <strong className="text-ink-2">It uses the tunnel already in Windows.</strong>{" "}
               Windows ships a signed VPN implementation. Digital Guardian drives that rather than installing an unsigned driver
@@ -227,14 +234,18 @@ export function Vpn() {
         {/* --- Provider picker --------------------------------------------- */}
         <Card>
           <h2 className="dg-card-title">Set up your VPN provider</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Pick the provider you already pay for. You will need the manual-setup credentials from your own account —
             Digital Guardian has no relationship with any of these companies, takes nothing from any connection, and holds none
             of your credentials.
           </p>
 
           {!providers.length ? (
-            <Spinner label="Loading providers" />
+            providersError ? (
+              <p className="dg-callout-warn mt-4">{providersError}</p>
+            ) : (
+              <Spinner label="Loading providers" />
+            )
           ) : (
             <>
               <ul className="mt-4 divide-y divide-line">
@@ -276,7 +287,7 @@ export function Vpn() {
                           ))}
                         </span>
                       </div>
- <p className="mt-1 text-[12px] leading-relaxed text-ink-4">
+                      <p className="mt-1 text-[12px] leading-relaxed text-ink-4">
                         {provider.note}
                       </p>
                     </button>
@@ -301,7 +312,7 @@ export function Vpn() {
 
                   <div className="mt-4 border-l-2 border-brand pl-3.5">
                     <div className="text-[13px] font-medium">Where to get your credentials</div>
- <p className="mt-1 text-[12.5px] leading-relaxed text-ink-3">
+                    <p className="mt-1 text-[12.5px] leading-relaxed text-ink-3">
                       {pickedProvider.credentialsPage}
                     </p>
                     <a
@@ -356,7 +367,7 @@ export function Vpn() {
                         const info = protocolInfo.find((p) => p.protocol === pickedProtocol);
                         if (!info) return null;
                         return (
- <div className="mt-3 space-y-2 text-[12.5px] leading-relaxed text-ink-4">
+                          <div className="mt-3 space-y-2 text-[12.5px] leading-relaxed text-ink-4">
                             <p>
                               <span className="font-medium text-ink-2">You will need: </span>
                               {info.requires}
@@ -386,19 +397,25 @@ export function Vpn() {
         {/* --- Windows native VPN ------------------------------------------- */}
         <Card>
           <h2 className="dg-card-title">Your connections on this computer</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Uses the tunnel built into Windows, so the connection also appears in Settings → Network &amp; internet → VPN.
           </p>
 
           {winAvailable === null ? (
-            <Spinner label="Checking Windows VPN" />
+            winError ? (
+              <p className="dg-callout-warn mt-4">
+                {winError} The configuration checks below still work.
+              </p>
+            ) : (
+              <Spinner label="Checking Windows VPN" />
+            )
           ) : !winAvailable.available ? (
             <p className="dg-callout-warn mt-4">
               {winAvailable.reason}
             </p>
           ) : (
             <>
- <p className="mt-3 text-[11.5px] text-ink-4">
+              <p className="mt-3 text-[11.5px] text-ink-4">
                 Windows VPN available · services: {winAvailable.servicesRunning.join(", ") || "on demand"}
               </p>
 
@@ -421,7 +438,7 @@ export function Vpn() {
                               {connection.status}
                             </span>
                           </div>
- <div className="mt-0.5 text-[11.5px] break-all text-ink-4">
+                          <div className="mt-0.5 text-[11.5px] break-all text-ink-4">
                             {connection.tunnelType} · {connection.serverAddress}
                             {connection.rememberCredential && " · credentials stored by Windows"}
                           </div>
@@ -544,7 +561,7 @@ export function Vpn() {
                     </div>
 
                     <details className="text-[12.5px]">
- <summary className="cursor-pointer text-ink-3">
+                      <summary className="cursor-pointer text-ink-3">
                         Use a certificate instead of a password
                       </summary>
                       <div className="mt-2.5">
@@ -572,13 +589,13 @@ export function Vpn() {
                         type="checkbox"
                         checked={!form.splitTunnel}
                         onChange={(e) => setForm({ ...form, splitTunnel: !e.target.checked })}
-                        className="mt-1"
+                        className="mt-1 h-4 w-4 accent-brand"
                       />
                       <div>
                         <label htmlFor="win-split" className="text-[13.5px] font-medium">
                           Send all traffic through the VPN
                         </label>
- <p className="mt-1 text-[12px] leading-relaxed text-ink-4">
+                        <p className="mt-1 text-[12px] leading-relaxed text-ink-4">
                           On by default, and worth leaving on. Split tunnelling silently leaves DNS and some traffic
                           outside the tunnel, which is the most common way people believe they are protected and are not.
                         </p>
@@ -630,7 +647,7 @@ export function Vpn() {
         {/* --- Tunnel status ----------------------------------------------- */}
         <Card>
           <h2 className="dg-card-title">Is your traffic going through a VPN right now?</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Measured from this computer, not from what you asked for.
           </p>
 
@@ -658,18 +675,18 @@ export function Vpn() {
                 </div>
 
                 {status.interfaces.length > 0 && (
- <p className="mt-1.5 font-mono text-[11.5px] break-all text-ink-4">
+                  <p className="mt-1.5 font-mono text-[11.5px] break-all text-ink-4">
                     {status.interfaces.join(", ")}
                   </p>
                 )}
 
                 {status.note && (
- <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
                     {status.note}
                   </p>
                 )}
 
- <p className="mt-1.5 text-[11.5px] text-ink-4">Checked via {status.method}</p>
+                <p className="mt-1.5 text-[11.5px] text-ink-4">Checked via {status.method}</p>
               </div>
             </div>
           )}
@@ -680,7 +697,11 @@ export function Vpn() {
           <h2 className="dg-card-title">Supported protocols</h2>
 
           {!protocols.length ? (
-            <Spinner label="Loading protocols" />
+            error ? (
+              <p className="mt-3 text-[13px] text-ink-4">The protocol list is unavailable right now.</p>
+            ) : (
+              <Spinner label="Loading protocols" />
+            )
           ) : (
             <ul className="mt-4 divide-y divide-line">
               {protocols.map((protocol) => (
@@ -695,10 +716,10 @@ export function Vpn() {
                       {protocol.tagline}
                     </span>
                   </div>
- <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-3">
                     {protocol.detail}
                   </p>
- <p className="mt-1.5 text-[11.5px] text-ink-4">
+                  <p className="mt-1.5 text-[11.5px] text-ink-4">
                     Expects: {protocol.configHint}
                   </p>
                 </li>
@@ -710,7 +731,7 @@ export function Vpn() {
         {/* --- Add a configuration ------------------------------------------ */}
         <Card>
           <h2 className="dg-card-title">Check a configuration</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Paste a WireGuard <code className="font-mono">.conf</code>, an OpenVPN <code className="font-mono">.ovpn</code>,
             or an Outline access key. Digital Guardian recognises which it is.
           </p>
@@ -778,7 +799,7 @@ export function Vpn() {
                 >
                   <div className="text-[13px] font-medium">{issue.message}</div>
                   {issue.remedy && (
- <p className="mt-1 text-[12.5px] leading-relaxed text-ink-4">
+                    <p className="mt-1 text-[12.5px] leading-relaxed text-ink-4">
                       {issue.remedy}
                     </p>
                   )}
@@ -813,7 +834,7 @@ export function Vpn() {
         {/* --- Stored profiles ---------------------------------------------- */}
         <Card>
           <h2 className="dg-card-title">Saved configurations</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Encrypted with this computer&apos;s credential store, alongside your API keys.
           </p>
 
@@ -825,7 +846,7 @@ export function Vpn() {
                 <li key={profile.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div className="min-w-0">
                     <div className="text-[13.5px] font-medium">{profile.label}</div>
- <div className="mt-0.5 text-[11.5px] text-ink-4">
+                    <div className="mt-0.5 text-[11.5px] text-ink-4">
                       {profile.protocol}
                       {profile.server ? ` · ${profile.server}` : ""}
                       {profile.possiblyExpired && " · possibly expired"}

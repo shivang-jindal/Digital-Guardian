@@ -144,10 +144,12 @@ export function Settings({
 
   async function testSignInLog() {
     setTestingLog(true);
+    setNotice(null);
+    setError(null);
     try {
       const result = await api.testSignInLog();
-      setNotice(result.message);
-      if (!result.ok) setError(null);
+      if (result.ok) setNotice(result.message);
+      else setError(result.message);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not test the sign-in log.");
     } finally {
@@ -359,7 +361,7 @@ export function Settings({
         {/* Providers */}
         <Card>
           <h2 className="dg-card-title">External services</h2>
- <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
             Every service here is optional. Without them, local checks still run and the report tells you which checks
             were skipped.
           </p>
@@ -379,20 +381,24 @@ export function Settings({
                         {p.configured ? "Configured" : "Not configured"}
                       </span>
                     </div>
- <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-ink-3">
                       {p.capability}
                     </p>
                   </div>
 
                   {TESTABLE.has(p.provider) && (
-                    <Button variant="secondary" onClick={() => test(p.provider)}>
-                      {testing[p.provider] ?? "Test connection"}
+                    <Button
+                      variant="secondary"
+                      onClick={() => void test(p.provider)}
+                      disabled={testing[p.provider] === "Checking…"}
+                    >
+                      {testing[p.provider] === "Checking…" ? "Testing…" : "Test connection"}
                     </Button>
                   )}
                 </div>
 
                 {testing[p.provider] && (
- <p className="mt-2.5 text-[12.5px] text-ink-4">
+                  <p className="mt-2.5 text-[12.5px] text-ink-4">
                     Result: {testing[p.provider]}
                   </p>
                 )}
@@ -509,7 +515,7 @@ export function Settings({
         {/* Application */}
         <Card>
           <h2 className="dg-card-title">Application</h2>
- <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">
             Version {status?.version ?? "—"} on {status ? `${status.platform} (${status.arch})` : "—"}. Automatic updates
             are not enabled in this release; reinstall to update.
           </p>

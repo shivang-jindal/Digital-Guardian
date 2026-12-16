@@ -27,6 +27,7 @@ export function AnalysisResult({
   onDeleted?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const style = riskStyle(analysis.riskLevel);
@@ -62,7 +63,7 @@ export function AnalysisResult({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <RiskBadge level={analysis.riskLevel} label={analysis.riskLabel} />
           {analysis.verdict && (
- <span className="text-[11px] uppercase tracking-wider text-ink-4">
+            <span className="text-[11px] uppercase tracking-wider text-ink-4">
               {analysis.verdict.replace(/_/g, " ")}
             </span>
           )}
@@ -70,12 +71,12 @@ export function AnalysisResult({
 
         <p className="mt-4 text-[15px] leading-relaxed">{analysis.summary}</p>
 
- <p className="mt-3 border-l-2 border-rule pl-3.5 text-[13.5px] leading-relaxed text-ink-3">
+        <p className="mt-3 border-l-2 border-rule pl-3.5 text-[13.5px] leading-relaxed text-ink-3">
           {style.description}
         </p>
 
         {analysis.confidence && (
- <p className="mt-3 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-3 text-[13.5px] leading-relaxed text-ink-3">
             <span className="font-medium text-ink-2">
               Evidence quality: {analysis.confidence.level}.
             </span>{" "}
@@ -87,7 +88,7 @@ export function AnalysisResult({
           <Button variant="secondary" onClick={copySummary}>
             {copied ? "Copied" : "Copy summary"}
           </Button>
-          {!analysis.reportId && (
+          {!analysis.reportId && !saved && (
             <Button
               variant="secondary"
               loading={saving}
@@ -96,8 +97,7 @@ export function AnalysisResult({
                 setError(null);
                 try {
                   await api.saveReport({ analysisId: analysis.id, title: `${analysis.module} report` });
-                  setError(null);
-                  window.location.reload();
+                  setSaved(true);
                 } catch (err) {
                   setError(err instanceof Error ? err.message : "Could not save the report.");
                 } finally {
@@ -128,11 +128,11 @@ export function AnalysisResult({
 
       {/* 2. Findings */}
       <section className="dg-card">
- <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-4">
+        <h2 className="dg-subhead">
           Findings ({analysis.findings.length})
         </h2>
         {analysis.findings.length === 0 ? (
- <p className="mt-3 text-[13.5px] leading-relaxed text-ink-3">
+          <p className="mt-3 text-[13.5px] leading-relaxed text-ink-3">
             No individual indicators were raised. This is not the same as a clean bill of health — read the limitations
             below.
           </p>
@@ -143,7 +143,7 @@ export function AnalysisResult({
                 <div className="flex flex-wrap items-center gap-2">
                   <SeverityBadge severity={f.severity} />
                   <span className="text-[14px] font-medium">{f.title}</span>
- {!f.isSignal && <span className="text-[11px] text-ink-4">(context, not a risk signal)</span>}
+                  {!f.isSignal && <span className="text-[11px] text-ink-4">(context, not a risk signal)</span>}
                 </div>
                 <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-2">
                   {f.explanation}
@@ -154,7 +154,7 @@ export function AnalysisResult({
                   </p>
                 )}
                 {f.recommendedAction && (
- <p className="mt-1.5 text-[13px] text-ink-3">
+                  <p className="mt-1.5 text-[13px] text-ink-3">
                     <span className="font-medium text-ink-2">Suggested:</span>{" "}
                     {f.recommendedAction}
                   </p>
@@ -168,7 +168,7 @@ export function AnalysisResult({
       {/* Sources are only ever rendered from records the engine actually stored. */}
       {analysis.sources.length > 0 && (
         <section className="dg-card">
- <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-4">Sources</h2>
+          <h2 className="dg-subhead">Sources</h2>
           <ul className="mt-3 space-y-3">
             {analysis.sources.map((s) => (
               <li key={s.id} className="border border-line p-3.5">
@@ -186,12 +186,12 @@ export function AnalysisResult({
                   </span>
                   <span className="text-[14px] font-medium">{s.title ?? s.url}</span>
                 </div>
- <p className="mt-1 break-all font-mono text-[11.5px] text-ink-4">{s.url}</p>
+                <p className="mt-1 break-all font-mono text-[11.5px] text-ink-4">{s.url}</p>
                 {s.excerpt && <p className="mt-2 text-[13.5px] leading-relaxed text-ink-3">{s.excerpt}</p>}
- {s.publishedAt && <p className="mt-1.5 text-[11.5px] text-ink-4">Published {s.publishedAt}</p>}
+                {s.publishedAt && <p className="mt-1.5 text-[11.5px] text-ink-4">Published {s.publishedAt}</p>}
                 <button
                   type="button"
-                  className="mt-2.5 text-[13px] font-medium text-brand underline underline-offset-2 hover:text-brand-fill-hover"
+                  className="mt-2.5 text-[13px] font-medium text-brand underline underline-offset-2 hover:text-brand-tint-ink"
                   onClick={() => void api.openExternal(s.url)}
                 >
                   Open in browser
@@ -204,11 +204,11 @@ export function AnalysisResult({
 
       {/* 3. Limitations - always rendered. */}
       <section className="dg-card border-warn">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-warn-tint-ink">
+        <h2 className="dg-subhead text-warn-tint-ink">
           What this analysis could not determine
         </h2>
         {analysis.limitations.length === 0 ? (
- <p className="mt-2 text-[13.5px] text-ink-3">
+          <p className="mt-2 text-[13.5px] text-ink-3">
             No limitations were recorded for this check.
           </p>
         ) : (
@@ -223,7 +223,7 @@ export function AnalysisResult({
       {/* 4. Actions */}
       {analysis.recommendedActions.length > 0 && (
         <section className="dg-card">
- <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-4">What to do next</h2>
+          <h2 className="dg-subhead">What to do next</h2>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-[13.5px] leading-relaxed text-ink-2">
             {analysis.recommendedActions.map((a, i) => (
               <li key={i}>{a}</li>
@@ -235,7 +235,7 @@ export function AnalysisResult({
       {/* Provider provenance - lets the user see what actually ran. */}
       {analysis.providers.length > 0 && (
         <section className="dg-card">
- <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-4">Checks performed</h2>
+          <h2 className="dg-subhead">Checks performed</h2>
           <ul className="mt-3 space-y-2">
             {analysis.providers.map((p, i) => (
               <li key={i} className="flex flex-wrap items-baseline gap-2 text-[13.5px]">
@@ -251,7 +251,7 @@ export function AnalysisResult({
                 >
                   {p.status.replace(/_/g, " ")}
                 </span>
- <span className="text-ink-3">{p.detail}</span>
+                <span className="text-ink-3">{p.detail}</span>
               </li>
             ))}
           </ul>

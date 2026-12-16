@@ -205,6 +205,10 @@ function CreateEntryModal({
       setError("Give the entry a title.");
       return;
     }
+    if (type === "file" && !file) {
+      setError("Choose a file to store.");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -241,6 +245,7 @@ function CreateEntryModal({
           <label className="flex items-center gap-2 text-[13.5px] text-ink-2">
             <input
               type="radio"
+              name="vault-entry-type"
               checked={type === "note"}
               onChange={() => setType("note")}
               className="h-4 w-4 accent-brand"
@@ -250,6 +255,7 @@ function CreateEntryModal({
           <label className="flex items-center gap-2 text-[13.5px] text-ink-2">
             <input
               type="radio"
+              name="vault-entry-type"
               checked={type === "file"}
               onChange={() => setType("file")}
               className="h-4 w-4 accent-brand"
@@ -300,7 +306,7 @@ function CreateEntryModal({
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={submit} loading={busy}>
+          <Button onClick={submit} loading={busy} disabled={type === "file" && !file}>
             Save encrypted
           </Button>
         </div>
