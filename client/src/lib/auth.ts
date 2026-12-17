@@ -72,7 +72,7 @@ class ApiErrorLike extends Error {
   }
 }
 
-export async function signInWithGoogle(config: FirebaseConfig): Promise<AuthStatus> {
+export async function signInWithGoogle(): Promise<AuthStatus> {
   const { url } = await api.beginGoogleSignIn();
   await api.openExternal(url);
 

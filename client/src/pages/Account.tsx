@@ -88,8 +88,7 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
           "This install cannot receive the sign-in link back. Reinstall Digital Guardian, or try sign-in from a browser test build.",
         );
       }
-      const config = await api.getAuthConfig();
-      apply(await signInWithGoogle(config));
+      apply(await signInWithGoogle());
       setNotice("Signed in.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign-in did not complete.");

@@ -26,7 +26,7 @@ export function Protect() {
   const [policy, setPolicy] = useState("");
   const [allowAi, setAllowAi] = useAiConsent();
   const [fileNote, setFileNote] = useState<string | null>(null);
-  const { run, result, error, busy, reset } = useAnalysis();
+  const { run, result, error, busy } = useAnalysis();
 
   // Quick actions from the dashboard land on a specific tab; sync it when the
   // query string changes while the page is already mounted.

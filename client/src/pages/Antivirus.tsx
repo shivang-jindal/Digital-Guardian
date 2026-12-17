@@ -8,7 +8,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, EmptyState, ErrorBanner, NoticeBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
+import { Button, Card, ErrorBanner, NoticeBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
 import { api } from "../lib/api";
 import { scanIntervalChoices, scanIntervalLabel } from "../lib/scanIntervals";
 import type {

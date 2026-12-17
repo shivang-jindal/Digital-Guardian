@@ -34,7 +34,6 @@ import type {
   PhotoScrubResult,
   QrSafetyCheckResult,
   VaultEntry,
-  VaultListResult,
   VaultReadResult,
   SignInLogConfig,
   SignInLogTestResult,
