@@ -116,9 +116,19 @@ export function isAppRendererUrl(rawUrl: string): boolean {
   }
 }
 
-function hardenNavigation(window: BrowserWindow): void {
+/** The protocol of a URL, for log lines only. Never throws on malformed input. */
+export function urlProtocol(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).protocol;
+  } catch {
+    return "invalid";
+  }
+}
+
+export function hardenNavigation(window: BrowserWindow): void {
   // Any attempt to open a new window is refused. There is no in-app browser.
   window.webContents.setWindowOpenHandler(({ url }) => {
+    // Never rejects: openApprovedExternal reports failure as `false`.
     void openApprovedExternal(url);
     return { action: "deny" };
   });
@@ -128,7 +138,7 @@ function hardenNavigation(window: BrowserWindow): void {
     // Anything else - a link inside fetched evidence, a redirect, an injected
     // anchor - is not allowed to replace the application window.
     event.preventDefault();
-    logger.warn("blocked navigation", { url: new URL(url).protocol });
+    logger.warn("blocked navigation", { url: urlProtocol(url) });
   };
 
   window.webContents.on("will-navigate", guard);
@@ -162,6 +172,15 @@ export async function openApprovedExternal(rawUrl: string): Promise<boolean> {
     return false;
   }
 
-  await shell.openExternal(parsed.toString());
-  return true;
+  try {
+    await shell.openExternal(parsed.toString());
+    return true;
+  } catch (err) {
+    // The OS can refuse (no browser, blocked handler). Report it as a failed
+    // open rather than a rejection: callers include a fire-and-forget handler.
+    logger.warn("could not open the link in the browser", {
+      error: err instanceof Error ? err.message : String(err),
+    });
+    return false;
+  }
 }

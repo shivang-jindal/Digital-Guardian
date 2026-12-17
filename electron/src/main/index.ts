@@ -20,7 +20,7 @@ import { runMigrations } from "../database/migrate.js";
 import { seedChecklist } from "../repositories/checklist.js";
 import { sweepExpired } from "../repositories/analyses.js";
 import { registerIpcHandlers } from "./ipc.js";
-import { createMainWindow, isAppRendererUrl } from "./window.js";
+import { createMainWindow, isAppRendererUrl, urlProtocol } from "./window.js";
 import { ensureDirs, tempDir } from "./paths.js";
 import { logger } from "./logger.js";
 import {
@@ -142,7 +142,7 @@ async function startup(): Promise<void> {
     const guard = (event: Electron.Event, url: string): void => {
       if (isAppRendererUrl(url)) return;
       event.preventDefault();
-      logger.warn("blocked navigation in web-contents guard", { url: new URL(url).protocol });
+      logger.warn("blocked navigation in web-contents guard", { url: urlProtocol(url) });
     };
     contents.on("will-navigate", guard);
     contents.on("will-redirect", guard);

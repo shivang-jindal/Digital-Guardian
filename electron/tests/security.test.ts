@@ -25,7 +25,7 @@ import {
   updateModerationCaseSchema,
   updateChecklistSchema,
 } from "@nalorel/shared";
-import { openApprovedExternal } from "../src/main/window.js";
+import { openApprovedExternal, hardenNavigation } from "../src/main/window.js";
 import { setCredential, hasCredential, clearCredential } from "../src/main/security/credentials.js";
 import { updateSettings } from "../src/repositories/settings.js";
 import { logger } from "../src/main/logger.js";
@@ -60,6 +60,60 @@ describe("external navigation", () => {
   it("refuses a malformed string rather than throwing", async () => {
     await expect(openApprovedExternal("not a url")).resolves.toBe(false);
     await expect(openApprovedExternal("")).resolves.toBe(false);
+  });
+
+  it("reports failure instead of rejecting when the OS cannot open the link", async () => {
+    // shell.openExternal rejects when there is no browser or the OS refuses.
+    // The caller is `void openApprovedExternal(url)` in the window-open
+    // handler, so a rejection there is an unhandled rejection.
+    vi.mocked(shell.openExternal).mockRejectedValueOnce(new Error("no browser"));
+    await expect(openApprovedExternal("https://example.com/article")).resolves.toBe(false);
+  });
+});
+
+describe("navigation guard", () => {
+  type Guard = (event: { preventDefault: () => void }, url: string) => void;
+
+  function fakeWindow() {
+    const listeners = new Map<string, Guard>();
+    return {
+      listeners,
+      window: {
+        webContents: {
+          setWindowOpenHandler: () => undefined,
+          on: (name: string, handler: Guard) => listeners.set(name, handler),
+        },
+      },
+    };
+  }
+
+  function run(guard: Guard, url: string): boolean {
+    let prevented = false;
+    guard({ preventDefault: () => { prevented = true; } }, url);
+    return prevented;
+  }
+
+  it("blocks a malformed URL without throwing", () => {
+    const fake = fakeWindow();
+    hardenNavigation(fake.window as never);
+    const guard = fake.listeners.get("will-navigate")!;
+    // isAppRendererUrl() rejects it safely; the logging must not undo that
+    // safety by throwing on `new URL(url)`.
+    expect(() => run(guard, "not a url")).not.toThrow();
+    expect(run(guard, "not a url")).toBe(true);
+  });
+
+  it("blocks navigations and redirects away from the app", () => {
+    const fake = fakeWindow();
+    hardenNavigation(fake.window as never);
+    expect(run(fake.listeners.get("will-navigate")!, "https://evil.test/")).toBe(true);
+    expect(run(fake.listeners.get("will-redirect")!, "https://evil.test/")).toBe(true);
+  });
+
+  it("lets the app's own renderer through", () => {
+    const fake = fakeWindow();
+    hardenNavigation(fake.window as never);
+    expect(run(fake.listeners.get("will-navigate")!, "http://localhost:5173/")).toBe(false);
   });
 });
 
