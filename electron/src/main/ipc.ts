@@ -1035,15 +1035,23 @@ export function registerIpcHandlers(): void {
   register(
     IPC.scanQuarantineRestore,
     handle(async (_db, payload: unknown) => {
-      const { name, originalPath } = parse(
-        z.object({ name: z.string().min(1).max(512), originalPath: z.string().min(1).max(4096) }),
-        payload,
-      );
-      // Restoring writes to a destination path. The quarantine `name` is
-      // validated by the engine against the manifest; the destination must have
-      // been chosen through the dialog. Grant is optional here because the
-      // destination legitimately comes from the manifest's stored original path.
-      return restore(name, originalPath);
+      const { name } = parse(z.object({ name: z.string().min(1).max(512) }), payload);
+      // The destination is chosen HERE, with a save dialog, and never by the
+      // renderer: restoring writes a file that was quarantined as dangerous,
+      // so a hostile renderer must not be able to drop it into a startup
+      // folder. A save dialog is also the only honest interface - an open
+      // dialog can only return an existing file, which restore would then
+      // have to overwrite.
+      const result = await dialog.showSaveDialog({
+        title: "Restore the quarantined file to",
+        // The quarantine name is `<digest>-<original name>.quarantined`.
+        defaultPath: name.replace(/^[0-9a-f]{16}-/i, "").replace(/\.quarantined$/i, "") || "restored-file",
+        filters: [{ name: "All files", extensions: ["*"] }],
+      });
+      if (result.canceled || !result.filePath) {
+        return { ok: false, message: "Restore cancelled. Nothing was moved." };
+      }
+      return restore(name, result.filePath);
     }),
   );
 
@@ -1204,6 +1212,9 @@ export function registerIpcHandlers(): void {
     IPC.securityFileReputation,
     handle(async (_db, payload: unknown) => {
       const { path } = parse(fileReputationSchema, payload);
+      // Reads and hashes the file, so it takes a path like every other file
+      // channel: only one the user chose through the OS dialog.
+      consumeDialogGrant(path);
       return checkFileReputation(path);
     }),
   );
@@ -1674,14 +1685,25 @@ export function registerIpcHandlers(): void {
     IPC.fileSelect,
     handle(async (_db, payload: unknown) => {
       const { accept, maxBytes } = parse(
-        z.object({ accept: z.array(z.string()).max(20), maxBytes: z.number().int().positive().max(50 * 1024 * 1024) }),
+        z.object({
+          accept: z.array(z.string()).max(20),
+          // 0 means "no limit". The scan, shred and quarantine flows pass it,
+          // so rejecting it here turned their pickers into dead buttons.
+          maxBytes: z.number().int().min(0).max(50 * 1024 * 1024),
+        }),
         payload,
       );
 
+      // "dir" is the caller's marker for a folder picker (the scheduled scan
+      // target). Without it the dialog can only return files, so the folder the
+      // interface asks for could never be chosen.
+      const wantsDirectory = accept.includes("dir");
       const result = await dialog.showOpenDialog({
-        title: "Choose a file",
-        properties: ["openFile"],
-        filters: [{ name: "Supported files", extensions: accept.map((a) => a.replace(".", "")) }],
+        title: wantsDirectory ? "Choose a folder" : "Choose a file",
+        properties: [wantsDirectory ? "openDirectory" : "openFile"],
+        ...(wantsDirectory
+          ? {}
+          : { filters: [{ name: "Supported files", extensions: accept.map((a) => a.replace(".", "")) }] }),
       });
       if (result.canceled || !result.filePaths[0]) return { canceled: true };
 
@@ -1692,7 +1714,7 @@ export function registerIpcHandlers(): void {
       grantDialogPath(path);
       // Return a size the UI can explain, but do not read the bytes yet: an
       // oversized file is rejected before anything is loaded into memory.
-      if (info.size > maxBytes) {
+      if (maxBytes > 0 && info.size > maxBytes) {
         throw new AppError(
           "payload_too_large",
           `That file is ${(info.size / 1_048_576).toFixed(1)} MB. The limit is ${(maxBytes / 1_048_576).toFixed(1)} MB.`,

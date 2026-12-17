@@ -29,8 +29,6 @@ export function Scan() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  /** Restoring needs the original path, which the stored name encodes. */
-  const [restoreTarget, setRestoreTarget] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -117,10 +115,9 @@ export function Scan() {
 
   async function restoreQuarantined(name: string) {
     try {
-      const picked = await api.selectFile({ accept: ["*"], maxBytes: 0 });
-      if (picked.canceled || !picked.path) return;
-      setRestoreTarget(picked.path);
-      const move = await api.scanQuarantineRestore(name, picked.path);
+      // The destination is chosen in the main process's save dialog, so no
+      // renderer-supplied path is involved.
+      const move = await api.scanQuarantineRestore(name);
       setNotice(move.message);
       await load();
     } catch (err) {
@@ -394,7 +391,6 @@ export function Scan() {
               ))}
             </ul>
           )}
-          {restoreTarget && <span className="sr-only">Restoring to {restoreTarget}</span>}
         </Card>
 
         {/* --- Shredder ---------------------------------------------------- */}

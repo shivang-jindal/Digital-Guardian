@@ -1202,7 +1202,12 @@ export interface NalorelApi {
   scanPaths(paths: string[]): Promise<ScanResult>;
   scanQuarantineList(): Promise<QuarantineItem[]>;
   scanQuarantineAdd(path: string): Promise<ActionResult>;
-  scanQuarantineRestore(name: string, originalPath: string): Promise<ActionResult>;
+  /**
+   * Restore a quarantined file. The destination is chosen in a save dialog
+   * owned by the main process - the renderer never names a path, because the
+   * file being written is one that was quarantined as dangerous.
+   */
+  scanQuarantineRestore(name: string): Promise<ActionResult>;
   scanQuarantineDelete(name: string): Promise<ActionResult>;
   scanScheduleGet(): Promise<ScheduleSettings>;
   scanScheduleSet(

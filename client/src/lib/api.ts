@@ -215,8 +215,7 @@ export const api = {
   scanPaths: (paths: string[]) => call((a) => a.scanPaths(paths)),
   scanQuarantineList: () => call((a) => a.scanQuarantineList()),
   scanQuarantineAdd: (path: string) => call((a) => a.scanQuarantineAdd(path)),
-  scanQuarantineRestore: (name: string, originalPath: string) =>
-    call((a) => a.scanQuarantineRestore(name, originalPath)),
+  scanQuarantineRestore: (name: string) => call((a) => a.scanQuarantineRestore(name)),
   scanQuarantineDelete: (name: string) => call((a) => a.scanQuarantineDelete(name)),
   scanScheduleGet: () => call((a) => a.scanScheduleGet()),
   scanScheduleSet: (settings: { enabled?: boolean; intervalHours?: number; targetPath?: string | null }) =>
