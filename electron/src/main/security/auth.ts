@@ -213,6 +213,11 @@ let pending: PendingFlow | null = null;
  * exchanging a secret it does not have.
  */
 export function beginGoogleSignIn(clientId: string): { url: string } {
+  if (!clientId.trim()) {
+    throw new Error(
+      "The Google OAuth web client ID is missing from this install's configuration. Add it in Account settings first.",
+    );
+  }
   const state = randomBytes(32).toString("base64url");
   const nonce = randomBytes(32).toString("base64url");
   const verifier = randomBytes(48).toString("base64url");
@@ -376,8 +381,13 @@ export function authStatus(): AuthStatus {
     };
   }
 
+  // The web app config alone cannot start a sign-in: the OAuth client ID is a
+  // separate value that must be supplied once. Reporting "configured" without
+  // it would enable a button that can only fail.
+  const clientIdReady = Boolean(config.clientId.trim());
+
   return {
-    configured: true,
+    configured: clientIdReady,
     signedIn: Boolean(session),
     displayName: session?.displayName ?? null,
     email: session?.email ?? null,
@@ -388,9 +398,11 @@ export function authStatus(): AuthStatus {
     // Separate from `configured`: the user CAN start a sign-in, it just cannot
     // complete. Saying so is the difference between a fixable hint and a bug
     // report three days later.
-    unavailableReason: callbackRegistered
-      ? null
-      : "This install cannot receive the sign-in callback (the nalorelauth:// link is not registered). Reinstalling should fix it; everything else works without signing in.",
+    unavailableReason: !clientIdReady
+      ? `The Google OAuth web client ID for ${config.projectId} is not set on this install. Open Account → Account sign-in configuration and paste it (Firebase console → Authentication → Sign-in method → Google → Web client ID).`
+      : callbackRegistered
+        ? null
+        : "This install cannot receive the sign-in callback (the nalorelauth:// link is not registered). Reinstalling should fix it; everything else works without signing in.",
   };
 }
 

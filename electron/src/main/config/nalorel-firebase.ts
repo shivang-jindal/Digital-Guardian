@@ -20,15 +20,16 @@
 import type { FirebaseConfig } from "@nalorel/shared";
 
 export const DEFAULT_FIREBASE_CONFIG: FirebaseConfig = {
-  apiKey: "AIzaSyBiG5fG7haASeelB8mWqfnDctxHdudNmmc",
-  authDomain: "nalorel.firebaseapp.com",
-  projectId: "nalorel",
-  appId: "1:179278165896:web:0a06605502ad0da4a56c3d",
+  apiKey: "AIzaSyARiystwHlevMcBQQRtmhn6ABlLz72Dzos",
+  authDomain: "nexhub-github.firebaseapp.com",
+  projectId: "nexhub-github",
+  appId: "1:558198861790:web:14a32a2207482437c1b74f",
   // OAuth 2.0 Web client ID. Comes from Firebase console → Authentication →
-  // Sign-in method → Google → Web client ID.
-  clientId: "179278165896-26nonv40svhqm7rm0p9shopnl447cenc.apps.googleusercontent.com",
-  messagingSenderId: "179278165896",
-  measurementId: "G-4N581PKYCT",
+  // Sign-in method → Google → Web client ID. It is NOT part of the Firebase
+  // web app config and cannot be derived from the project ID, so it is left
+  // empty here and supplied once from Account → Account sign-in configuration.
+  clientId: "",
+  messagingSenderId: "558198861790",
 };
 
 /**
@@ -38,7 +39,7 @@ export const DEFAULT_FIREBASE_CONFIG: FirebaseConfig = {
  * than the app itself.
  */
 export const REQUIRED_AUTHORIZED_DOMAINS = [
-  "nalorel.firebaseapp.com",
+  "nexhub-github.firebaseapp.com",
   "localhost",
 ];
 

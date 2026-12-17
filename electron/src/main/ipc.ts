@@ -1584,6 +1584,12 @@ export function registerIpcHandlers(): void {
           "Google sign-in has not been set up on this install. Add your Firebase configuration in Account settings first.",
         );
       }
+      if (!config.clientId.trim()) {
+        throw new AppError(
+          "provider_not_configured",
+          "The Google OAuth web client ID is missing from this install's Firebase configuration. Add it in Account → Account sign-in configuration, then try again.",
+        );
+      }
       return beginGoogleSignIn(config.clientId);
     }),
   );

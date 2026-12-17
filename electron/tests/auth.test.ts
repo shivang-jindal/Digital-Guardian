@@ -53,19 +53,29 @@ const VALID_CONFIG = {
 };
 
 describe("configuration", () => {
-  it("ships with a working configuration so sign-in works on a fresh install", () => {
-    const status = authStatus();
-    expect(status.configured).toBe(true);
-    expect(status.signedIn).toBe(false);
-  });
-
-  it("falls back to the compiled-in project until the user supplies their own", () => {
+  it("ships with the nexhub-github web app configuration", () => {
     const config = getFirebaseConfig();
     expect(config).not.toBeNull();
-    expect(config!.projectId).toBe("nalorel");
-    expect(config!.clientId).toContain("apps.googleusercontent.com");
+    expect(config!.projectId).toBe("nexhub-github");
+    expect(config!.authDomain).toBe("nexhub-github.firebaseapp.com");
+    expect(config!.apiKey).toBe("AIzaSyARiystwHlevMcBQQRtmhn6ABlLz72Dzos");
+    expect(config!.appId).toBe("1:558198861790:web:14a32a2207482437c1b74f");
+    // The OAuth client ID is not part of a Firebase web app config; it has to
+    // be supplied once by the user, so the compiled default leaves it empty.
+    expect(config!.clientId).toBe("");
     // And the user has not overridden anything.
     expect(usingDefaultConfig()).toBe(true);
+  });
+
+  it("reports sign-in as unconfigured until the OAuth client ID is supplied", () => {
+    const status = authStatus();
+    expect(status.configured).toBe(false);
+    expect(status.signedIn).toBe(false);
+    expect(status.unavailableReason).toMatch(/client ID/i);
+  });
+
+  it("refuses to start an OAuth flow without a client ID", () => {
+    expect(() => beginGoogleSignIn("")).toThrow(/client ID/i);
   });
 
   it("always reports whether a callback could be received", () => {
@@ -80,7 +90,7 @@ describe("configuration", () => {
     // reality and the case that must fail closed rather than writing plaintext.
     expect(() => setFirebaseConfig(VALID_CONFIG)).toThrow(/secure storage/i);
     // Nothing was written, so the built-in default is still what is in use.
-    expect(getFirebaseConfig()!.projectId).toBe("nalorel");
+    expect(getFirebaseConfig()!.projectId).toBe("nexhub-github");
     expect(usingDefaultConfig()).toBe(true);
   });
 });

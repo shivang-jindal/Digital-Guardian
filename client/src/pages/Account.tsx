@@ -70,10 +70,11 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
 
   // Read the effective config for the readiness panel. This is pre-auth by
   // design: a signed-out install must be able to explain why it is locked.
+  // It is loaded even when sign-in is not fully configured, so the editor can
+  // prefill the built-in project values and only the missing piece is typed.
   useEffect(() => {
-    if (!status?.configured) return;
     void api.getAuthConfig().then(setConfig).catch(() => undefined);
-  }, [status?.configured]);
+  }, []);
 
   async function signIn() {
     setBusy(true);
@@ -384,7 +385,7 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
                   Paste the web configuration from your account provider. These values are not secrets — they identify
                   the project and are designed to ship in a client. Never paste a private server key here.
                 </p>
-                <Button className="mt-4" onClick={() => setEditing(true)}>
+                <Button className="mt-4" onClick={() => { setDraft(config ?? EMPTY); setEditing(true); }}>
                   Add configuration
                 </Button>
               </>
