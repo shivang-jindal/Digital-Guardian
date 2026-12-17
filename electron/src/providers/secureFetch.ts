@@ -253,7 +253,10 @@ function requestOnce(url: URL, limits: Limits): Promise<HopResult> {
             const overflow = total - limits.maxBytes;
             chunks.push(overflow > 0 ? chunk.subarray(0, Math.max(0, chunk.length - overflow)) : chunk);
             res.destroy();
-            finish({ status, contentType, body: Buffer.concat(chunks).toString("utf8"), truncated });
+            // The headers arrived with the response and are still valid even
+            // though the body was cut short - dropping them would make every
+            // security-header check report "missing" on a large page.
+            finish({ status, contentType, body: Buffer.concat(chunks).toString("utf8"), truncated, headers, setCookie });
             return;
           }
           chunks.push(chunk);
@@ -266,7 +269,11 @@ function requestOnce(url: URL, limits: Limits): Promise<HopResult> {
 
         res.on("error", () => {
           if (truncated) return;
-          finish(failedHop(status, contentType, "The connection failed while reading the response."));
+          finish({
+            ...failedHop(status, contentType, "The connection failed while reading the response."),
+            headers,
+            setCookie,
+          });
         });
       },
     );
