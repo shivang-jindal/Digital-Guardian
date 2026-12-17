@@ -8,7 +8,7 @@
  */
 
 import { app, BrowserWindow, Menu, dialog, session } from "electron";
-import { rmSync, existsSync, mkdirSync, cpSync } from "node:fs";
+import { rmSync, existsSync, mkdirSync, cpSync, readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 // MUST stay the first import. ES module evaluation is depth-first in import
 // order, and this module's whole job is to populate process.env before
@@ -34,6 +34,7 @@ import { recordSignIn } from "./security/signInLog.js";
 import { startProtectionMonitor } from "./scan/antivirus.js";
 import { stripDangerousSwitches } from "./security/commandLine.js";
 import { hardenSession } from "./security/session.js";
+import { chooseUserDataDir } from "./userData.js";
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -74,31 +75,36 @@ const LEGACY_USER_DATA = join(app.getPath("appData"), "Nalorel");
 const DATA_DRIVE_DIR = "E:\\Digital Guardian Data";
 
 // Prefer a dedicated data drive when one is present, so the large Electron
-// caches do not accumulate on a small system drive. A one-time migration copies
-// existing data from the legacy %APPDATA%\Nalorel location so nothing is lost.
+// caches do not accumulate on a small system drive. Existing data is migrated
+// once from the legacy %APPDATA%\Nalorel location; a failed migration keeps
+// using the legacy location rather than pointing at a half-copied directory.
 // An explicit DG_USER_DATA_DIR override always wins.
-if (process.env.DG_USER_DATA_DIR) {
-  app.setPath("userData", process.env.DG_USER_DATA_DIR);
-} else if (process.platform === "win32" && existsSync("E:\\")) {
-  if (!existsSync(DATA_DRIVE_DIR)) {
-    try {
-      mkdirSync(DATA_DRIVE_DIR, { recursive: true });
-      if (existsSync(LEGACY_USER_DATA)) {
-        cpSync(LEGACY_USER_DATA, DATA_DRIVE_DIR, { recursive: true, force: false });
+app.setPath(
+  "userData",
+  chooseUserDataDir({
+    envOverride: process.env.DG_USER_DATA_DIR,
+    platform: process.platform,
+    dataDriveAvailable: existsSync("E:\\"),
+    legacyPath: LEGACY_USER_DATA,
+    dataDrivePath: DATA_DRIVE_DIR,
+    exists: existsSync,
+    isEmptyDirectory: (path) => {
+      try {
+        return readdirSync(path).length === 0;
+      } catch {
+        return false;
       }
-    } catch (err) {
-      // If migration fails, fall back to the legacy location rather than
-      // pointing at an empty directory and silently losing the user's history.
+    },
+    mkdir: (path) => mkdirSync(path, { recursive: true }),
+    copy: (from, to) => cpSync(from, to, { recursive: true, force: false }),
+    rename: (from, to) => renameSync(from, to),
+    remove: (path) => rmSync(path, { recursive: true, force: true }),
+    onError: (err) =>
       logger.error("data-drive migration failed; using legacy location", {
         error: err instanceof Error ? err.message : String(err),
-      });
-      app.setPath("userData", LEGACY_USER_DATA);
-    }
-  }
-  app.setPath("userData", existsSync(DATA_DRIVE_DIR) ? DATA_DRIVE_DIR : LEGACY_USER_DATA);
-} else {
-  app.setPath("userData", LEGACY_USER_DATA);
-}
+      }),
+  }),
+);
 
 /**
  * Claim the Google sign-in callback scheme.
