@@ -331,11 +331,15 @@ function observeProtection(realTimeProtection: boolean | null): void {
 
 /** Check the engine now and begin monitoring if not already. */
 export async function startProtectionMonitor(): Promise<void> {
-  const status = await engineStatus();
-  observeProtection(status.realTimeProtection);
+  // The probe is an OS call and this function is started fire-and-forget, so a
+  // failure must stop the monitor, not escape as an unhandled rejection.
+  const status = await engineStatus().catch(() => null);
+  if (status) observeProtection(status.realTimeProtection);
   if (monitorTimer) return;
   monitorTimer = setInterval(() => {
-    void engineStatus().then((s) => observeProtection(s.realTimeProtection));
+    void engineStatus()
+      .then((s) => observeProtection(s.realTimeProtection))
+      .catch(() => undefined);
   }, 5 * 60_000);
   monitorTimer.unref?.();
 }
