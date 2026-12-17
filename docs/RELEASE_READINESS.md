@@ -14,7 +14,7 @@
 - First-party engine, active shield, blocklist, firewall rules, monitors and extension all verified.
 
 ## Not ready / cannot be verified here
-1. **Firebase console:** Google provider enabled, Authorized Domains (`localhost`, `nalorel.firebaseapp.com`), OAuth consent published and verified. Without this, **Google sign-in** fails — but the offline unlock path works with no external resources, so the app is usable after download regardless.
+1. **Firebase console:** Google provider enabled, Authorized Domains (`localhost`, `nexhub-github.firebaseapp.com`), OAuth consent published and verified, and the OAuth web client ID pasted once in Account → Account sign-in configuration. Without these, **Google sign-in** fails — but the offline unlock path works with no external resources, so the app is usable after download regardless.
 2. **Code signing:** no certificate is bundled. Unsigned builds trigger SmartScreen/Gatekeeper warnings.
 3. **Clean-machine validation:** no clean Windows install was available; standard-user and administrator paths were tested only via mocks and local commands.
 4. **Store review:** Chrome Web Store submission and privacy-policy URL hosting are pending.
