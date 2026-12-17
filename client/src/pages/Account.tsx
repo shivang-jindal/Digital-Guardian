@@ -164,6 +164,9 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
     setError(null);
     try {
       apply(await api.setAuthConfig(draft));
+      // Read the effective config back: the readiness panel and the next edit
+      // must show what is actually stored, not the values from before the save.
+      setConfig(await api.getAuthConfig());
       setEditing(false);
       setNotice("Saved. You can now sign in with Google.");
     } catch (err) {
@@ -178,6 +181,7 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
     try {
       apply(await api.clearAuthConfig());
       resetFirebaseClient();
+      setConfig(await api.getAuthConfig());
       setDraft(EMPTY);
       setEditing(false);
       setNotice("Sign-in configuration removed.");
@@ -430,7 +434,9 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
                   <Button
                     loading={busy}
                     onClick={saveConfig}
-                    disabled={!draft.apiKey || !draft.projectId || !draft.clientId}
+                    // The same fields firebaseConfigSchema requires: enabling
+                    // Save on a payload it will reject only produces an error.
+                    disabled={!draft.apiKey || !draft.authDomain || !draft.projectId || !draft.appId || !draft.clientId}
                   >
                     Save
                   </Button>
