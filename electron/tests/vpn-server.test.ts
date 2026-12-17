@@ -234,6 +234,27 @@ describe("clients", () => {
     expect(addresses.size).toBe(4);
   });
 
+  it("does not hand out an address that is still in use after a removal", () => {
+    createServer({ endpoint: "vpn.example.com" });
+    const a = addClient("Laptop");
+    const b = addClient("Phone");
+    const c = addClient("Tablet");
+    if (!a.ok || !b.ok || !c.ok) throw new Error("setup failed");
+
+    removeClient(b.summary.id);
+    const d = addClient("Watch");
+    if (!d.ok) throw new Error(d.message);
+
+    // Two peers with the same AllowedIPs make the server's routing
+    // ambiguous, so a removed client's address must not be handed to a new
+    // one while the others still hold theirs.
+    expect(d.summary.address).not.toBe(a.summary.address);
+    expect(d.summary.address).not.toBe(c.summary.address);
+    // The freed address is the one to reuse, so the /24 is not exhausted
+    // by add/remove cycles.
+    expect(d.summary.address).toBe(b.summary.address);
+  });
+
   it("keeps client private keys out of the summaries", () => {
     createServer({ endpoint: "vpn.example.com" });
     const client = addClient("Laptop");

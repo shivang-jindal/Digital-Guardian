@@ -362,8 +362,17 @@ export function addClient(
     return { ok: false, message: "There is already a device with that name." };
   }
 
-  // .1 is the server, so clients start at .2.
-  const octet = state.clients.length + 2;
+  // .1 is the server, so clients start at .2. Take the LOWEST free address
+  // rather than clients.length + 2: after a removal that formula hands a new
+  // client an address another client still holds, and two peers with the same
+  // AllowedIPs make the server's routing ambiguous.
+  const used = new Set(
+    state.clients
+      .map((c) => Number(c.address.split("/")[0]?.split(".")[3]))
+      .filter((n) => Number.isInteger(n)),
+  );
+  let octet = 2;
+  while (used.has(octet)) octet++;
   if (octet > 254) return { ok: false, message: "The address range in this server is full." };
 
   const client: ClientProfile = {
