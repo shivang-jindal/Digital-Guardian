@@ -24,7 +24,7 @@ import { createCase, getCaseNotes, listCases } from "../src/repositories/moderat
 import { getChecklist, seedChecklist, updateChecklistItem } from "../src/repositories/checklist.js";
 import { getSettings, updateSettings } from "../src/repositories/settings.js";
 import { recordAudit } from "../src/repositories/audit.js";
-import { createBackup, lastBackupAt, restoreBackup } from "../src/main/backup.js";
+import { createBackup, lastBackupAt, readBackupText, restoreBackup } from "../src/main/backup.js";
 import type { ModuleAnalysisResult } from "@nalorel/shared";
 
 let dir: string;
@@ -296,5 +296,14 @@ describe("restoring a backup", () => {
     } finally {
       target.close();
     }
+  });
+
+  it("refuses an oversized file before reading it into memory", async () => {
+    // The cap exists to bound memory against a hostile file. Checking it only
+    // after readFile() would already have paid the cost, so the decision must
+    // come from the directory entry (stat) alone.
+    writeFileSync(backupPath, "0123456789");
+    await expect(readBackupText(backupPath, 4)).rejects.toMatchObject({ code: "payload_too_large" });
+    await expect(readBackupText(backupPath, 100)).resolves.toBe("0123456789");
   });
 });

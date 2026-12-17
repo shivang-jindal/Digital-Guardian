@@ -41,7 +41,7 @@
  * the whole restore back and reports that nothing was changed.
  */
 
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { z } from "zod";
 import type { BackupResult, BackupRow, BackupTableSummary, RestoreResult } from "@nalorel/shared";
@@ -190,15 +190,36 @@ interface ColumnInfo {
   pk: number;
 }
 
-/** Read and validate the file. Nothing touches the database until this passes. */
-async function readBackup(path: string): Promise<BackupFile> {
-  const text = await readFile(path, "utf8");
-  if (Buffer.byteLength(text, "utf8") > MAX_BACKUP_BYTES) {
+/**
+ * Read a backup file, refusing an oversized one BEFORE it is loaded.
+ *
+ * The cap exists to bound memory against a hostile file, so checking it after
+ * `readFile` would already have paid the cost. `stat` answers the same question
+ * from the directory entry. The post-read check stays as well: `stat` measures
+ * bytes on disk, and the JSON parser works on the decoded text.
+ */
+export async function readBackupText(path: string, maxBytes = MAX_BACKUP_BYTES): Promise<string> {
+  const info = await stat(path);
+  if (info.size > maxBytes) {
     throw new AppError(
       "payload_too_large",
-      `That backup is larger than ${MAX_BACKUP_BYTES / 1_048_576} MB, which is more than this application can restore at once.`,
+      `That backup is larger than ${Math.floor(maxBytes / 1_048_576)} MB, which is more than this application can restore at once.`,
     );
   }
+
+  const text = await readFile(path, "utf8");
+  if (Buffer.byteLength(text, "utf8") > maxBytes) {
+    throw new AppError(
+      "payload_too_large",
+      `That backup is larger than ${Math.floor(maxBytes / 1_048_576)} MB, which is more than this application can restore at once.`,
+    );
+  }
+  return text;
+}
+
+/** Read and validate the file. Nothing touches the database until this passes. */
+async function readBackup(path: string): Promise<BackupFile> {
+  const text = await readBackupText(path);
 
   let parsed: unknown;
   try {
