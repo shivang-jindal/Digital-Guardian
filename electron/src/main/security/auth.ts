@@ -297,10 +297,23 @@ export function consumeCallback(callbackUrl: string): CallbackClaims {
   }
 
   const idToken = hash.get("id_token");
-  pending = null;
-  if (!idToken) throw new Error("Google did not return a usable sign-in token.");
+  if (!idToken) {
+    pending = null;
+    throw new Error("Google did not return a usable sign-in token.");
+  }
 
   const claims = decodeJwtPayload(idToken);
+
+  // The nonce binds the returned token to THIS request. State alone proves the
+  // callback URL belongs to the flow; the nonce proves the token inside it was
+  // minted for the same flow and is not one replayed from somewhere else.
+  const expectedNonce = pending.nonce;
+  pending = null;
+  if (claims.nonce !== expectedNonce) {
+    logger.warn("oauth nonce mismatch; rejecting callback");
+    throw new Error("That sign-in could not be verified. Start again.");
+  }
+
   if (typeof claims.exp === "number" && claims.exp * 1000 <= Date.now()) {
     throw new Error("That sign-in token had already expired. Start again.");
   }

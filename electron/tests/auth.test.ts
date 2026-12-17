@@ -206,13 +206,38 @@ describe("callback handling", () => {
 
   it("refuses a replayed callback after the flow was consumed", () => {
     const { url } = beginGoogleSignIn(VALID_CONFIG.clientId);
-    const state = new URL(url).searchParams.get("state")!;
-    const claims = { sub: "1", aud: "app", exp: Math.floor(Date.now() / 1000) + 600 };
+    const parsed = new URL(url);
+    const state = parsed.searchParams.get("state")!;
+    const nonce = parsed.searchParams.get("nonce")!;
+    const claims = { sub: "1", aud: "app", nonce, exp: Math.floor(Date.now() / 1000) + 600 };
 
     const link = callbackWith(state, claims);
     expect(() => consumeCallback(link)).not.toThrow();
     // A second delivery of the same link must not create a second session.
     expect(() => consumeCallback(link)).toThrow(/without a sign-in in progress/i);
+  });
+
+  it("refuses a token minted for another flow, even with the right state", () => {
+    // The nonce binds the returned token to THIS request. Without checking it,
+    // a token issued for a different sign-in (or replayed from another
+    // session) would be accepted as long as the state matched.
+    const { url } = beginGoogleSignIn(VALID_CONFIG.clientId);
+    const parsed = new URL(url);
+    const state = parsed.searchParams.get("state")!;
+    const forged = callbackWith(state, {
+      sub: "1",
+      aud: "app",
+      nonce: "a-nonce-from-another-flow",
+      exp: Math.floor(Date.now() / 1000) + 600,
+    });
+    expect(() => consumeCallback(forged)).toThrow(/could not be verified/i);
+  });
+
+  it("refuses a token that carries no nonce at all", () => {
+    const { url } = beginGoogleSignIn(VALID_CONFIG.clientId);
+    const state = new URL(url).searchParams.get("state")!;
+    const stripped = callbackWith(state, { sub: "1", aud: "app", exp: Math.floor(Date.now() / 1000) + 600 });
+    expect(() => consumeCallback(stripped)).toThrow(/could not be verified/i);
   });
 
   it("refuses a callback when no flow is in progress", () => {
