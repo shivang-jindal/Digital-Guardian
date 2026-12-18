@@ -42,8 +42,14 @@ export function Vault() {
 
   useEffect(() => {
     void loadStatus();
-    void loadEntries();
-  }, [loadStatus, loadEntries]);
+  }, [loadStatus]);
+
+  // Read the vault only once the tier is known to allow it. Calling it on a
+  // free install produced an error banner for something the gate above already
+  // explains in plain words.
+  useEffect(() => {
+    if (status?.tier === "supporter") void loadEntries();
+  }, [status, loadEntries]);
 
   const openEntry = async (id: string) => {
     setError(null);
@@ -72,7 +78,9 @@ export function Vault() {
         title="Encrypted vault"
         description="Store notes and files encrypted with your operating system's credential store. Paid feature."
         action={
-          <Button onClick={() => setShowCreate(true)}>New entry</Button>
+          status?.tier === "supporter" ? (
+            <Button onClick={() => setShowCreate(true)}>New entry</Button>
+          ) : undefined
         }
       />
 
@@ -116,7 +124,14 @@ export function Vault() {
                     <Button variant="secondary" onClick={() => openEntry(entry.id)}>
                       Open
                     </Button>
-                    <Button variant="danger" onClick={() => removeEntry(entry.id)}>
+                    <Button
+                      variant="danger"
+                      onClick={() => {
+                        if (window.confirm(`Delete "${entry.title}" from the vault? This cannot be undone.`)) {
+                          void removeEntry(entry.id);
+                        }
+                      }}
+                    >
                       Delete
                     </Button>
                   </div>
