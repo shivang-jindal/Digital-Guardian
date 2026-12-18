@@ -107,9 +107,23 @@ const NAV: { heading: string; items: NavItem[] }[] = [
 export function Layout({ status, children }: { status: AppStatus | null; children: ReactNode }) {
   return (
     <div className="flex h-full">
-      {/* Skip link: the first tab stop, so keyboard users can bypass the nav. */}
+      {/*
+        Skip link: the first tab stop, so keyboard users can bypass the nav.
+
+        The click is intercepted because this application uses HashRouter - the
+        URL fragment *is* the route. A plain `href="#main"` would be read as a
+        navigation to a route called "main" and replace the page with the
+        not-found screen, which is the opposite of skipping. Moving focus
+        directly does what the link claims.
+      */}
       <a
         href="#main"
+        onClick={(event) => {
+          event.preventDefault();
+          const main = document.getElementById("main");
+          main?.focus();
+          main?.scrollIntoView();
+        }}
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:border focus:border-brand focus:bg-surface focus:px-4 focus:py-2 focus:text-sm"
       >
         Skip to main content
@@ -229,7 +243,11 @@ export function Layout({ status, children }: { status: AppStatus | null; childre
        * panel look squeezed. The generous spacing is kept where there is room
        * for it.
        */}
-      <main id="main" className="min-w-0 flex-1 overflow-y-auto bg-page [--ring-offset:rgb(var(--page))]">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="min-w-0 flex-1 overflow-y-auto bg-page outline-none [--ring-offset:rgb(var(--page))]"
+      >
         <div className="mx-auto max-w-4xl px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10">
           {children}
         </div>

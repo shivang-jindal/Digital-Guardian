@@ -17,7 +17,7 @@
  * accent acting on a neutral ground, and the danger banner's deep tint.
  */
 
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
@@ -249,7 +249,14 @@ export function PaidFeatureGate({ feature }: { feature: string }) {
   );
 }
 
-/** The modal shell used by the detail views on History and Reports. */
+/**
+ * The modal shell used by the detail views on History and Reports.
+ *
+ * Keyboard behaviour is part of the contract, not an extra: Escape closes,
+ * Tab is trapped inside the dialog (a focus ring that can wander onto the
+ * page behind a modal is worse than no ring), and focus returns to whatever
+ * opened the dialog when it closes.
+ */
 export function Modal({
   title,
   onClose,
@@ -259,12 +266,50 @@ export function Modal({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  // Restore focus on close. Captured on mount, because by the time the
+  // cleanup runs the element that opened the dialog may already be gone.
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    return () => {
+      if (previouslyFocused && document.contains(previouslyFocused)) previouslyFocused.focus();
+    };
+  }, []);
+
   // Escape is the expected way out of a dialog, and a click on the backdrop
   // (never on the panel itself) closes it too. Neither is a substitute for the
   // explicit Close button, which stays the reliable, visible exit.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const panel = panelRef.current;
+      if (!panel) return;
+      const focusable = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.getClientRects().length > 0);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -275,14 +320,16 @@ export function Modal({
       className="fixed inset-0 z-50 overflow-y-auto bg-black/45 px-4 py-8 sm:px-6 sm:py-10"
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-labelledby={titleId}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="mx-auto max-w-3xl border border-line bg-surface p-6 sm:p-7">
+      <div ref={panelRef} className="mx-auto max-w-3xl border border-line bg-surface p-6 sm:p-7">
         <div className="mb-5 flex items-center justify-between gap-4 border-b border-line pb-4">
-          <h2 className="min-w-0 truncate text-[17px] font-semibold text-ink">{title}</h2>
+          <h2 id={titleId} className="min-w-0 truncate text-[17px] font-semibold text-ink">
+            {title}
+          </h2>
           <Button variant="secondary" onClick={onClose} autoFocus>
             Close
           </Button>
@@ -290,5 +337,92 @@ export function Modal({
         {children}
       </div>
     </div>
+  );
+}
+
+/**
+ * A one-field dialog for a value the application needs before it can act.
+ *
+ * This exists because `window.prompt` is not implemented in Electron - it
+ * throws rather than showing anything - so any flow that used it was dead in
+ * the real application while looking fine in a browser preview. A real form
+ * also gets a label, a required-field rule and an error slot, none of which
+ * the native prompt has.
+ */
+export function PromptDialog({
+  title,
+  label,
+  hint,
+  placeholder,
+  confirmLabel = "Save",
+  required = true,
+  multiline = true,
+  busy = false,
+  error,
+  onSubmit,
+  onCancel,
+}: {
+  title: string;
+  label: string;
+  hint?: string;
+  placeholder?: string;
+  confirmLabel?: string;
+  required?: boolean;
+  multiline?: boolean;
+  busy?: boolean;
+  error?: string | null;
+  onSubmit: (value: string) => void;
+  onCancel: () => void;
+}) {
+  const [value, setValue] = useState("");
+  const inputId = useId();
+  const canSubmit = !busy && (!required || value.trim().length > 0);
+
+  return (
+    <Modal title={title} onClose={onCancel}>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (canSubmit) onSubmit(value.trim());
+        }}
+      >
+        <label htmlFor={inputId} className="dg-label">
+          {label}
+        </label>
+        {multiline ? (
+          <textarea
+            id={inputId}
+            className="dg-input min-h-28 resize-y"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            placeholder={placeholder}
+            autoFocus
+          />
+        ) : (
+          <input
+            id={inputId}
+            className="dg-input"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            placeholder={placeholder}
+            autoFocus
+          />
+        )}
+        {hint && <p className="dg-hint">{hint}</p>}
+        {error && (
+          <p role="alert" className="mt-2 text-[13px] text-danger">
+            {error}
+          </p>
+        )}
+        <div className="mt-5 flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit" loading={busy} disabled={!canSubmit}>
+            {confirmLabel}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

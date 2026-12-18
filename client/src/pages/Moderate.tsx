@@ -8,7 +8,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, ErrorBanner, NoticeBanner, PageHeader, ScopeNotice, Spinner } from "../components/ui";
+import { Button, Card, ErrorBanner, NoticeBanner, PageHeader, PromptDialog, ScopeNotice, Spinner } from "../components/ui";
 import { AnalysisResult } from "../components/AnalysisResult";
 import { ConsentToggle } from "./Detect";
 import { useAnalysis } from "../lib/useAnalysis";
@@ -22,6 +22,8 @@ export function Moderate() {
   const { run, result, error, busy, reset } = useAnalysis();
 
   const [cases, setCases] = useState<ModerationCaseView[]>([]);
+  /** Distinguishes "no cases" from "not read yet", so the empty message is never a guess. */
+  const [casesLoaded, setCasesLoaded] = useState(false);
   const [casesError, setCasesError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   /** The case whose notes are expanded, fetched on demand. */
@@ -35,6 +37,8 @@ export function Moderate() {
       setCasesError(null);
     } catch (err) {
       setCasesError(err instanceof Error ? err.message : "Could not load your cases.");
+    } finally {
+      setCasesLoaded(true);
     }
   }, []);
 
@@ -76,40 +80,63 @@ export function Moderate() {
     }
   }
 
-  async function updateCase(
+  /**
+   * The actions that need a written reason first.
+   *
+   * These used `window.prompt`, which Electron does not implement - it throws
+   * instead of showing anything - so notes, escalations and decisions were
+   * unreachable in the real application even though they worked in a browser
+   * preview. They now open a real dialog with a label and a required field.
+   */
+  type CaseAction = "claim" | "escalate" | "note" | "resolve" | "dismiss" | "reopen";
+  const [pending, setPending] = useState<{ id: string; action: CaseAction } | null>(null);
+  const [pendingBusy, setPendingBusy] = useState(false);
+
+  async function applyCaseUpdate(
     id: string,
-    action: "claim" | "escalate" | "note" | "resolve" | "dismiss" | "reopen",
-  ) {
+    action: CaseAction,
+    extra?: { note?: string; resolutionSummary?: string },
+  ): Promise<boolean> {
     setNotice(null);
     try {
-      let note: string | undefined;
-      let resolutionSummary: string | undefined;
-
-      if (action === "note") {
-        const written = window.prompt("Write the note you want to record.");
-        if (!written?.trim()) return;
-        note = written.trim();
-      } else if (action === "escalate") {
-        const reason = window.prompt("Why is this being escalated? (optional)");
-        if (reason?.trim()) note = reason.trim();
-      } else if (action === "resolve" || action === "dismiss") {
-        const summary = window.prompt("Write a short summary of what you decided and why.");
-        if (!summary) return;
-        resolutionSummary = summary;
-      }
-
-      await api.updateModerationCase({
-        id,
-        action,
-        ...(note ? { note } : {}),
-        ...(resolutionSummary ? { resolutionSummary } : {}),
-      });
+      await api.updateModerationCase({ id, action, ...extra });
       await loadCases();
       // Keep the expanded panel truthful after the action.
       if (detail?.id === id) setDetail(await api.getModerationCase(id));
       setCasesError(null);
+      return true;
     } catch (err) {
       setCasesError(err instanceof Error ? err.message : "Could not update that case.");
+      return false;
+    }
+  }
+
+  function requestCaseUpdate(id: string, action: CaseAction) {
+    if (action === "claim" || action === "reopen") {
+      void applyCaseUpdate(id, action);
+      return;
+    }
+    // Start the dialog with a clean error slot; a failure from an earlier
+    // action must not look like it belongs to this one.
+    setCasesError(null);
+    setPending({ id, action });
+  }
+
+  async function submitPending(value: string) {
+    if (!pending) return;
+    setPendingBusy(true);
+    try {
+      let ok = false;
+      if (pending.action === "note") {
+        ok = await applyCaseUpdate(pending.id, "note", { note: value });
+      } else if (pending.action === "escalate") {
+        ok = await applyCaseUpdate(pending.id, "escalate", value ? { note: value } : undefined);
+      } else {
+        ok = await applyCaseUpdate(pending.id, pending.action, { resolutionSummary: value });
+      }
+      if (ok) setPending(null);
+    } finally {
+      setPendingBusy(false);
     }
   }
 
@@ -168,7 +195,10 @@ export function Moderate() {
 
             {casesError && <ErrorBanner message={casesError} onRetry={loadCases} />}
 
-            {cases.length === 0 && !casesError && (
+            {!casesLoaded && !casesError && (
+              <p className="text-[13.5px] text-ink-4">Loading your incidents…</p>
+            )}
+            {casesLoaded && cases.length === 0 && !casesError && (
               <p className="text-[13.5px] leading-relaxed text-ink-3">
                 No saved incidents. Run a review above and choose &quot;Save as incident&quot; to keep a record.
               </p>
@@ -201,31 +231,31 @@ export function Moderate() {
                   )}
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {c.status === "pending" && (
-                      <Button variant="secondary" onClick={() => updateCase(c.id, "claim")}>
+                      <Button variant="secondary" onClick={() => requestCaseUpdate(c.id, "claim")}>
                         Start review
                       </Button>
                     )}
                     {(c.status === "pending" || c.status === "claimed" || c.status === "reopened") && (
-                      <Button variant="ghost" onClick={() => updateCase(c.id, "escalate")}>
+                      <Button variant="ghost" onClick={() => requestCaseUpdate(c.id, "escalate")}>
                         Escalate
                       </Button>
                     )}
                     {(c.status === "claimed" || c.status === "escalated") && (
                       <>
-                        <Button variant="secondary" onClick={() => updateCase(c.id, "resolve")}>
+                        <Button variant="secondary" onClick={() => requestCaseUpdate(c.id, "resolve")}>
                           Record decision
                         </Button>
-                        <Button variant="ghost" onClick={() => updateCase(c.id, "dismiss")}>
+                        <Button variant="ghost" onClick={() => requestCaseUpdate(c.id, "dismiss")}>
                           Dismiss
                         </Button>
                       </>
                     )}
                     {(c.status === "resolved" || c.status === "dismissed") && (
-                      <Button variant="ghost" onClick={() => updateCase(c.id, "reopen")}>
+                      <Button variant="ghost" onClick={() => requestCaseUpdate(c.id, "reopen")}>
                         Reopen
                       </Button>
                     )}
-                    <Button variant="ghost" onClick={() => updateCase(c.id, "note")}>
+                    <Button variant="ghost" onClick={() => requestCaseUpdate(c.id, "note")}>
                       Add note
                     </Button>
                     <Button
@@ -288,6 +318,53 @@ export function Moderate() {
           )}
         </div>
       </div>
+
+      {pending && (
+        <PromptDialog
+          title={
+            pending.action === "note"
+              ? "Add a note"
+              : pending.action === "escalate"
+                ? "Escalate this case"
+                : pending.action === "resolve"
+                  ? "Record a decision"
+                  : "Dismiss this case"
+          }
+          label={
+            pending.action === "note"
+              ? "Note"
+              : pending.action === "escalate"
+                ? "Reason (optional)"
+                : pending.action === "resolve"
+                  ? "What you decided, and why"
+                  : "Why this case is being dismissed"
+          }
+          hint={
+            pending.action === "note"
+              ? "Notes are kept on this machine with the case and shown in its details."
+              : pending.action === "escalate"
+                ? "Recorded with the case so the next person knows why it was escalated."
+                : "Recorded on the case. It is not sent anywhere."
+          }
+          confirmLabel={
+            pending.action === "note"
+              ? "Save note"
+              : pending.action === "escalate"
+                ? "Escalate"
+                : pending.action === "resolve"
+                  ? "Record decision"
+                  : "Dismiss case"
+          }
+          required={pending.action !== "escalate"}
+          busy={pendingBusy}
+          // The page-level error sits behind the modal, so it is repeated
+          // inside it - otherwise a refused update would look like nothing
+          // happened at all.
+          error={casesError}
+          onSubmit={(value) => void submitPending(value)}
+          onCancel={() => setPending(null)}
+        />
+      )}
     </>
   );
 }
