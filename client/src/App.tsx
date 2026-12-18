@@ -165,7 +165,7 @@ export function App() {
     <Layout status={status}>
       {statusError && (
         <div className="mb-6">
-          <ErrorBanner message={statusError} onRetry={loadStatus} retryLabel="Reconnect" />
+          <ErrorBanner message={statusError} onRetry={loadStatus} />
         </div>
       )}
       {authError && (

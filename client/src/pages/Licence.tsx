@@ -3,8 +3,8 @@
  *
  * Digital Guardian is free software with a free tier that keeps every original
  * feature fully functional - no countdown, no lockout, no time limit. An
- * optional paid tier adds premium features (leaked password check, photo
- * scrubbing, password generation, QR checking, encrypted vault) and automation.
+ * optional paid tier adds five premium tools: leaked password check, photo
+ * scrubbing, password generation, QR checking and the encrypted vault.
  *
  * Nothing on this page counts down, and nothing can be clicked that would
  * charge anyone anything.
@@ -21,7 +21,6 @@ const PAID_FEATURES = [
   "Password & passphrase generator - strong random values with entropy estimates",
   "QR code safety checker - decode and inspect destinations",
   "Encrypted vault - notes and files stored with the OS credential store",
-  "Automation - scheduled scans and batch processing",
 ];
 
 export function Licence() {
@@ -86,7 +85,7 @@ export function Licence() {
                   </h2>
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                     {isPaid
-                      ? "All premium features and automation are available."
+                      ? "All five premium tools are available."
                       : "Every original feature is available in full, with no limit on how many analyses you run. Premium tools are optional and gated behind the paid tier."}
                   </p>
                 </div>

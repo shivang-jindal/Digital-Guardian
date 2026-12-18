@@ -1,5 +1,5 @@
 /**
- * Security Hardening + Quiet Mode ("shut up").
+ * Security Hardening + Quiet Mode.
  *
  * Hardening: an opt-in audit of OS security settings the user can improve
  * (real-time protection, firewall, updates), each fix applied only after an
@@ -91,7 +91,7 @@ export function Hardening() {
             <Card>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h2 className="dg-card-title">Quiet mode ("shut up")</h2>
+                  <h2 className="dg-card-title">Quiet mode</h2>
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-3">
                     Silence non-critical alerts and banners. Critical security findings still surface, and protection
                     stays fully active — this only reduces noise.
@@ -103,7 +103,7 @@ export function Hardening() {
                   disabled={!quiet}
                   variant={quiet?.enabled ? "secondary" : "primary"}
                 >
-                  {quiet?.enabled ? "Turn off quiet mode" : "Shut up (enable quiet mode)"}
+                  {quiet?.enabled ? "Turn off quiet mode" : "Turn on quiet mode"}
                 </Button>
               </div>
               {quiet?.enabled && (

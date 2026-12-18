@@ -67,6 +67,15 @@ export function Settings({
     void load();
   }, [load]);
 
+  // A confirmation is useful while it is still the latest thing that
+  // happened. Left on screen indefinitely it becomes furniture that no longer
+  // means anything, so it clears itself.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
   async function save(patch: Partial<Settings>) {
     try {
       const next = await api.updateSettings(patch);
