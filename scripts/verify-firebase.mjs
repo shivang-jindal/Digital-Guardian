@@ -158,14 +158,28 @@ function structuralChecks(config) {
       : `${config.authDomain} does not belong to project ${config.projectId}`,
   );
 
-  record(
-    "measurementId format",
-    /^G-[A-Z0-9]+$/i.test(config.measurementId ?? ""),
-    /^G-[A-Z0-9]+$/i.test(config.measurementId ?? "") ? "G- prefixed" : `unexpected: ${config.measurementId}`,
-  );
+  // measurementId only exists when Firebase Analytics is enabled, and this
+  // application never uses Analytics. It is optional in the shared schema, so
+  // its absence is not a defect - but a value that IS present should be shaped
+  // like one Google issues.
+  if (config.measurementId) {
+    record(
+      "measurementId format",
+      /^G-[A-Z0-9]+$/i.test(config.measurementId),
+      /^G-[A-Z0-9]+$/i.test(config.measurementId) ? "G- prefixed" : `unexpected: ${config.measurementId}`,
+    );
+  }
 
   for (const field of ["apiKey", "authDomain", "projectId", "appId", "clientId"]) {
-    record(`${field} is present`, Boolean(config[field]), config[field] ? "set" : "empty or missing");
+    record(
+      `${field} is present`,
+      Boolean(config[field]),
+      config[field]
+        ? "set"
+        : field === "clientId"
+          ? "empty - Google sign-in cannot work on a fresh install until an OAuth web client ID is supplied (Account -> Account sign-in configuration)"
+          : "empty or missing",
+    );
   }
 }
 
