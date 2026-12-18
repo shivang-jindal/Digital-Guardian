@@ -329,23 +329,26 @@ export function Passwords() {
             <input
               className="dg-input"
               placeholder="Title (e.g. email)"
+              aria-label="Entry title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
             <div className="grid gap-2 sm:grid-cols-2">
-              <input className="dg-input" placeholder="Site" value={form.site} onChange={(e) => setForm({ ...form, site: e.target.value })} />
-              <input className="dg-input" placeholder="Username" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
+              <input className="dg-input" placeholder="Site" aria-label="Site" value={form.site} onChange={(e) => setForm({ ...form, site: e.target.value })} />
+              <input className="dg-input" placeholder="Username" aria-label="Username" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
             </div>
             <input
               type="password"
               className="dg-input"
               placeholder="Password"
+              aria-label="Password"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
             />
             <input
               className="dg-input"
               placeholder="Notes (optional)"
+              aria-label="Notes (optional)"
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
             />

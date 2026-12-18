@@ -263,12 +263,14 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
                   type="password"
                   className="dg-input"
                   placeholder="Choose a passphrase (10+ characters)"
+                  aria-label="Choose an offline unlock passphrase, at least 10 characters"
                   value={localPass}
                   onChange={(e) => setLocalPass(e.target.value)}
                 />
                 <input
                   className="dg-input"
                   placeholder="Hint (optional)"
+                  aria-label="Passphrase hint (optional)"
                   value={localHint}
                   onChange={(e) => setLocalHint(e.target.value)}
                 />
@@ -293,6 +295,7 @@ export function Account({ onAuthChange }: { onAuthChange?: (status: AuthStatus) 
                       type="password"
                       className="dg-input"
                       placeholder="Passphrase"
+                      aria-label="Offline unlock passphrase"
                       value={localUnlockPass}
                       onChange={(e) => setLocalUnlockPass(e.target.value)}
                     />

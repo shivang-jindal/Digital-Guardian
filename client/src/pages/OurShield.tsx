@@ -603,12 +603,12 @@ export function OurShield() {
               </p>
               <div className="mt-4 grid gap-2">
                 <div className="flex flex-wrap gap-2">
-                  <select className="dg-input" value={blockType} onChange={(e) => setBlockType(e.target.value as "domain" | "ip")}>
+                  <select className="dg-input" aria-label="Blocklist entry type" value={blockType} onChange={(e) => setBlockType(e.target.value as "domain" | "ip")}>
                     <option value="domain">Domain</option><option value="ip">IP address</option>
                   </select>
-                  <input className="dg-input min-w-0 flex-1" placeholder={blockType === "domain" ? "evil.example.com" : "1.2.3.4"} value={blockValue} onChange={(e) => setBlockValue(e.target.value)} />
+                  <input className="dg-input min-w-0 flex-1" aria-label={blockType === "domain" ? "Domain to block" : "IP address to block"} placeholder={blockType === "domain" ? "evil.example.com" : "1.2.3.4"} value={blockValue} onChange={(e) => setBlockValue(e.target.value)} />
                 </div>
-                <input className="dg-input" placeholder="Reason (optional)" value={blockReason} onChange={(e) => setBlockReason(e.target.value)} />
+                <input className="dg-input" aria-label="Reason (optional)" placeholder="Reason (optional)" value={blockReason} onChange={(e) => setBlockReason(e.target.value)} />
                 <div><Button onClick={() => void addBlock()} loading={busy}>Add entry</Button></div>
               </div>
               {blocklist.length > 0 && (
@@ -736,9 +736,9 @@ export function OurShield() {
             </div>
             <p className="dg-hint mt-2">This checks local entry structure and computes a digest; it does not authenticate a publisher. Signature updates are not currently delivered through a signed feed.</p>
             <div className="mt-4 grid gap-2">
-              <input className="dg-input" placeholder="Known-item identifier (64 characters)" value={sigHash} onChange={(e) => setSigHash(e.target.value)} />
-              <input className="dg-input" placeholder="Threat name" value={sigName} onChange={(e) => setSigName(e.target.value)} />
-              <input className="dg-input" placeholder="Description (optional)" value={sigDesc} onChange={(e) => setSigDesc(e.target.value)} />
+              <input className="dg-input" aria-label="Known-item identifier, 64 hexadecimal characters" placeholder="Known-item identifier (64 characters)" value={sigHash} onChange={(e) => setSigHash(e.target.value)} />
+              <input className="dg-input" aria-label="Threat name" placeholder="Threat name" value={sigName} onChange={(e) => setSigName(e.target.value)} />
+              <input className="dg-input" aria-label="Signature description (optional)" placeholder="Description (optional)" value={sigDesc} onChange={(e) => setSigDesc(e.target.value)} />
               <div><Button onClick={() => void addSignature()} loading={busy}>Add signature</Button></div>
             </div>
             <ul className="mt-4 divide-y divide-line">
@@ -759,8 +759,8 @@ export function OurShield() {
             <h2 className="dg-card-title">False-positive handling</h2>
             <p className="mt-1 text-[13px] text-ink-3">Suppress a heuristic rule after review. Exact signature detections are never suppressed. You can remove any suppression here.</p>
             <div className="mt-4 grid gap-2">
-              <input className="dg-input" placeholder="Rule name or item identifier" value={suppressionValue} onChange={(e) => setSuppressionValue(e.target.value)} />
-              <input className="dg-input" placeholder="Reason for this exception" value={suppressionReason} onChange={(e) => setSuppressionReason(e.target.value)} />
+              <input className="dg-input" aria-label="Rule name or item identifier to suppress" placeholder="Rule name or item identifier" value={suppressionValue} onChange={(e) => setSuppressionValue(e.target.value)} />
+              <input className="dg-input" aria-label="Reason for this exception" placeholder="Reason for this exception" value={suppressionReason} onChange={(e) => setSuppressionReason(e.target.value)} />
               <div><Button onClick={() => void addSuppression()} loading={busy}>Add exception</Button></div>
             </div>
             {suppressions.length === 0 ? (
@@ -809,18 +809,18 @@ export function OurShield() {
                 We own the policy; the OS enforces it. Rules are named DG-* in Windows Firewall and can be reverted there.
               </p>
               <div className="mt-4 grid gap-2">
-                <input className="dg-input" placeholder="Rule name" value={ruleName} onChange={(e) => setRuleName(e.target.value)} />
+                <input className="dg-input" aria-label="Firewall rule name" placeholder="Rule name" value={ruleName} onChange={(e) => setRuleName(e.target.value)} />
                 <div className="flex flex-wrap gap-2">
-                  <select className="dg-input" value={ruleDirection} onChange={(e) => setRuleDirection(e.target.value as "in" | "out")}>
+                  <select className="dg-input" aria-label="Rule direction" value={ruleDirection} onChange={(e) => setRuleDirection(e.target.value as "in" | "out")}>
                     <option value="in">Inbound</option><option value="out">Outbound</option>
                   </select>
-                  <select className="dg-input" value={ruleAction} onChange={(e) => setRuleAction(e.target.value as "allow" | "block")}>
+                  <select className="dg-input" aria-label="Rule action" value={ruleAction} onChange={(e) => setRuleAction(e.target.value as "allow" | "block")}>
                     <option value="block">Block</option><option value="allow">Allow</option>
                   </select>
-                  <select className="dg-input" value={ruleProtocol} onChange={(e) => setRuleProtocol(e.target.value as "tcp" | "udp" | "any")}>
+                  <select className="dg-input" aria-label="Rule protocol" value={ruleProtocol} onChange={(e) => setRuleProtocol(e.target.value as "tcp" | "udp" | "any")}>
                     <option value="any">Any protocol</option><option value="tcp">TCP</option><option value="udp">UDP</option>
                   </select>
-                  <input className="dg-input w-28" placeholder="Port" value={rulePort} onChange={(e) => setRulePort(e.target.value)} />
+                  <input className="dg-input w-28" aria-label="Port (optional)" placeholder="Port" value={rulePort} onChange={(e) => setRulePort(e.target.value)} />
                 </div>
                 <div><Button onClick={() => void addRule()} loading={busy}>Add rule</Button></div>
               </div>
