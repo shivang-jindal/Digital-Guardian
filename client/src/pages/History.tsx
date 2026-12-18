@@ -18,20 +18,39 @@ export function History() {
   const [module, setModule] = useState("");
   const [risk, setRisk] = useState("");
   const [query, setQuery] = useState("");
+  // The value the list is actually filtered by. Typing is debounced so a
+  // five-letter search is one database read rather than five, and so the
+  // answers cannot arrive out of order.
+  const [appliedQuery, setAppliedQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<AnalysisDetailView | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setAppliedQuery(query), 250);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  const PAGE_SIZE = 25;
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const res = await api.getAnalysisHistory({
         page,
-        pageSize: 25,
+        pageSize: PAGE_SIZE,
         ...(module ? { module: module as (typeof MODULES)[number] } : {}),
         ...(risk ? { risk: risk as (typeof RISK_LEVELS)[number] } : {}),
-        ...(query ? { q: query } : {}),
+        ...(appliedQuery ? { q: appliedQuery } : {}),
       });
+      // A delete on the last page can leave the page number past the end,
+      // which would render "Nothing matches" while older items exist. Clamp
+      // and let the effect fetch the real last page.
+      const lastPage = Math.max(1, Math.ceil(res.total / PAGE_SIZE));
+      if (page > lastPage) {
+        setPage(lastPage);
+        return;
+      }
       setItems(res.items);
       setTotal(res.total);
       setError(null);
@@ -40,13 +59,13 @@ export function History() {
     } finally {
       setLoading(false);
     }
-  }, [page, module, risk, query]);
+  }, [page, module, risk, appliedQuery]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const totalPages = Math.max(1, Math.ceil(total / 25));
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <>
@@ -195,6 +214,13 @@ export function History() {
                   <Button
                     variant="ghost"
                     onClick={async () => {
+                      if (
+                        !window.confirm(
+                          `Delete this analysis permanently?\n\n${a.inputPreview}\n\nAny saved report made from it is deleted too. This cannot be undone.`,
+                        )
+                      ) {
+                        return;
+                      }
                       try {
                         await api.deleteAnalysis(a.id);
                         await load();
