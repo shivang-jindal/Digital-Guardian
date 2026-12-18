@@ -24,8 +24,12 @@ import type { AuthenticatorEntry, TotpCode, TotpStoreStatus } from "@nalorel/sha
 
 interface CodeRow {
   code: TotpCode;
-  /** When the code was fetched, so the countdown stays honest on a throttled timer. */
-  fetchedAt: number;
+  /**
+   * When this code stops being valid, fixed at fetch time. The countdown is
+   * always computed from this rather than by subtracting ticks, so a throttled
+   * background timer cannot leave an expired code looking valid.
+   */
+  expiresAt: number;
 }
 
 export function Authenticator() {
@@ -53,7 +57,12 @@ export function Authenticator() {
     settled.forEach((result, index) => {
       const id = ids[index];
       if (!id) return;
-      if (result.status === "fulfilled") next[id] = { code: result.value, fetchedAt };
+      if (result.status === "fulfilled") {
+        next[id] = {
+          code: result.value,
+          expiresAt: fetchedAt + result.value.secondsRemaining * 1000,
+        };
+      }
     });
     // Merge rather than replace: a rollover refetches only the expired codes
     // and must not blank the rows that are still valid.
@@ -95,8 +104,7 @@ export function Authenticator() {
         for (const id of ids) {
           const row = current[id];
           if (!row) continue;
-          const elapsed = Math.floor((now - row.fetchedAt) / 1000);
-          const remaining = row.code.periodSeconds - elapsed;
+          const remaining = Math.max(0, Math.ceil((row.expiresAt - now) / 1000));
           if (remaining <= 0) expired.push(id);
           else next[id] = { ...row, code: { ...row.code, secondsRemaining: remaining } };
         }

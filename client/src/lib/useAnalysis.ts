@@ -58,6 +58,9 @@ export function useAnalysis(): AnalysisFormState {
       setBusy(true);
       setError(null);
       setFieldErrors([]);
+      // The previous result must not stay on screen next to an error from a
+      // newer submission - it would read as though the new input produced it.
+      setResult(null);
       try {
         const { analysis } = await api.submitAnalysis({
           allowExternalAi: false,

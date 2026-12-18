@@ -36,6 +36,7 @@ export function Protect() {
   }, [tabParam]);
 
   const [items, setItems] = useState<ChecklistItemView[]>([]);
+  const [checklistLoaded, setChecklistLoaded] = useState(false);
   const [checklistError, setChecklistError] = useState<string | null>(null);
 
   const loadChecklist = useCallback(async () => {
@@ -44,12 +45,17 @@ export function Protect() {
       setChecklistError(null);
     } catch (err) {
       setChecklistError(err instanceof Error ? err.message : "Could not load the checklist.");
+    } finally {
+      setChecklistLoaded(true);
     }
   }, []);
 
+  // Read once on mount rather than only when the tab opens: the tab label
+  // shows the progress count, and a count that is only correct after you
+  // click it is worse than none.
   useEffect(() => {
-    if (tab === "checklist") void loadChecklist();
-  }, [tab, loadChecklist]);
+    void loadChecklist();
+  }, [loadChecklist]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -104,7 +110,11 @@ export function Protect() {
             aria-pressed={tab === t}
             className="dg-segment px-4"
           >
-            {t === "policy" ? "Privacy policy review" : `Security checklist (${done}/${items.length || 10})`}
+            {t === "policy"
+              ? "Privacy policy review"
+              : items.length > 0
+                ? `Security checklist (${done}/${items.length})`
+                : "Security checklist"}
           </button>
         ))}
       </div>
@@ -205,8 +215,12 @@ export function Protect() {
             </div>
           )}
 
-          {items.length === 0 && !checklistError ? (
+          {!checklistLoaded && !checklistError ? (
             <Spinner label="Loading your checklist" />
+          ) : items.length === 0 ? (
+            <p className="mt-4 text-[13px] text-ink-4">
+              The checklist is empty on this install. Reinstalling restores its default items.
+            </p>
           ) : (
             <ul className="mt-5 divide-y divide-line">
               {items.map((item) => (
