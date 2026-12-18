@@ -13,9 +13,10 @@ Four tools in one place:
 | **Protect** | Summarises a privacy policy and tracks a security checklist |
 | **Moderate** | Reviews messages that may be harmful, for human decision |
 
-Signing in with Google is **required** — the application is locked until you
-sign in. It still uploads none of your data: every analysis stays on your
-machine, and sign-in exists to control access to the app, not to sync it.
+The application is locked until you unlock it — with Google sign-in or with an
+offline passphrase (see below). Unlocking uploads none of your data: every
+analysis stays on your machine, and it exists to control access to the app,
+not to sync it.
 
 ## What it will not do
 
@@ -104,9 +105,9 @@ secure storage is available.
 
 Digital Guardian has a free tier and an optional paid tier. The free tier keeps
 every original module available in full, with no trial, no countdown, no
-subscription and no limit on use. The paid tier adds premium features — leaked
-password check, photo metadata scrubbing, password & passphrase generation, QR
-code safety checking, an encrypted vault, and automation — gated behind
+subscription and no limit on use. The paid tier adds five premium tools —
+leaked password check, photo metadata scrubbing, password & passphrase
+generation, QR code safety checking, and an encrypted vault — gated behind
 `tierAllowsPaidFeatures()`. The free tier never loses functionality when the
 paid tier is off, and the application collects no payment anywhere.
 
@@ -116,6 +117,7 @@ See `docs/LICENSING.md`.
 
 | Document | Contents |
 |---|---|
+| `docs/USER_GUIDE.md` | Every screen, what it can and cannot tell you, where your data goes |
 | `ARCHITECTURE.md` | Process model, why there is no local HTTP server, data storage, the analysis engine |
 | `SECURITY.md` | Threat model, enforced controls, residual risks |
 | `IMPLEMENTATION_STATUS.md` | What is built, what is tested, what is missing |

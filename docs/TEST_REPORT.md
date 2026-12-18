@@ -1,5 +1,31 @@
 # Test report
 
+## Latest run - 18 December 2026
+
+**Environment: Windows (win32), Node 20+, Electron 37**
+
+```
+npm run typecheck      PASS  (shared, electron, client)
+npm test               PASS  729 tests across 42 files
+npm run build          PASS
+npm run integrity      PASS  40 files hashed into electron/integrity.json
+npm run verify:release FAIL  9/10 - "firebase config shape"
+```
+
+`npm run verify:auth` explains the one failing gate: the compiled-in
+configuration has no OAuth web client ID, so Google sign-in cannot work on a
+fresh install until one is supplied under **Account → Account sign-in
+configuration**. That is a missing deployment value, not a code defect -
+everything else in the release gate passes, including the live API-key probe
+(Firebase accepts the key). The app remains fully usable through the offline
+passphrase unlock.
+
+The section below is the 9 December run, kept as history.
+
+---
+
+## 9 December 2026 (historical)
+
 **Run date: 9 December 2026 · Environment: Windows (win32), Node 20+, Electron 37**
 
 ## Automated suite

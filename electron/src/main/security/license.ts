@@ -8,11 +8,11 @@
  * account, without payment and without any time limit. `licenseStatus().active`
  * is always true and nothing can lock a user out of the free tier.
  *
- * A paid tier exists for premium functionality - leaked password checks, photo
+ * A paid tier exists for five premium tools - leaked password checks, photo
  * metadata scrubbing, password and passphrase generation, QR code safety
- * checking, and an encrypted vault - plus automation features. Those features
- * are gated behind `tierAllowsPaidFeatures()` and are unavailable on the free
- * tier. The free tier is unchanged: no countdown, no countdown UI, no lockout.
+ * checking, and an encrypted vault. Those tools are gated behind
+ * `tierAllowsPaidFeatures()` and are unavailable on the free tier. The free
+ * tier is unchanged: no countdown, no countdown UI, no lockout.
  *
  * ---------------------------------------------------------------------------
  * PAYMENT IS NOT WIRED UP YET - COUPON SIMULATION

@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 6 December 2026
+Last updated: 18 December 2026
 
 Legend: **Implemented** = the workflow and its backend behaviour exist.
 **Tested** = the relevant checks have actually been run and passed.
@@ -8,13 +8,16 @@ Legend: **Implemented** = the workflow and its backend behaviour exist.
 
 ---
 
-## Current verification (6 December 2026)
+## Current verification (18 December 2026)
 
 | Command | Result |
 |---|---|
 | `npm run typecheck` | Pass across shared, Electron and client workspaces. |
-| `npm test` | **656 passed, 0 failed**, across 34 files. Includes the scan-cancellation and false-positive suppression checks. |
-| `npm run build` | Pass for Electron main, preload and renderer. Screen components now load on demand; the renderer entry is 349.47 kB (down from 648.18 kB). No renderer source maps were produced. |
+| `npm test` | **729 passed, 0 failed**, across 42 files. Includes the scan-cancellation and false-positive suppression checks. |
+| `npm run build` | Pass for Electron main, preload and renderer. Screen components load on demand. No production source maps are produced. |
+
+The detailed per-suite breakdown below is from an earlier run and is kept as
+historical context; the totals above are the current result.
 
 Build warnings remain for an unused `hostname` import and antivirus code imported
 both statically and dynamically. The renderer no longer exceeds Vite's 500 kB
@@ -29,7 +32,7 @@ failure limits.
 ## Historical verification (27 October 2026)
 
 The detailed test breakdown below is from the older 546-test run. It is retained
-as historical context; the current result is the 656-test run above.
+as historical context; the current result is the 729-test run above.
 
 Re-run on 27 October 2026:
 
@@ -108,9 +111,10 @@ Test breakdown (counts as reported by vitest):
 
 ## 4. Authentication and identity
 
-**Google sign-in is REQUIRED, and it gates access.** Every screen resolves to
-the Account lock screen until a session exists, and the main process refuses IPC
-without one.
+**A session is REQUIRED, and it gates access.** Every data-bearing screen
+resolves to the Account lock screen until a session exists, and the main process
+refuses IPC without one. A session comes from Google sign-in or from the
+offline passphrase unlock; the same gate accepts both.
 
 - [x] **Implemented** Sign-in runs in the main process, through the system
       browser and a `nalorelauth://` deep link. The renderer never holds a token
@@ -397,8 +401,8 @@ Configurations are provided and are expected to work, but they are unverified.
 
 ## 10. Interface
 
-- [x] **Implemented** Sidebar navigation across fifteen screens, grouped into five labelled
-      sections (Overview, Analyse, Library, Tools, Application). The grouping is
+- [x] **Implemented** Sidebar navigation across every screen, grouped into seven labelled
+      sections (Overview, Analyse, Library, Tools, Checks, Premium, Application). The grouping is
       presentational only — the same `<nav>` of `<NavLink>`s, so the accessibility
       outline is unchanged
 - [x] **Implemented** Dashboard with statistics derived from stored records only
@@ -410,6 +414,16 @@ Configurations are provided and are expected to work, but they are unverified.
 - [x] **Implemented** Light/dark/system themes, persisted
 - [x] **Implemented** Loading, error, empty and success states throughout
 - [x] **Implemented** Keyboard navigation, skip link, focus rings, ARIA roles, `prefers-reduced-motion`
+- [x] **Fixed** The skip link used a bare `#main` href while the application uses HashRouter, so
+      activating it navigated to a "main" route instead of skipping. It now moves focus to the
+      main region directly.
+- [x] **Fixed** Modal dialogs had no focus trap and did not restore focus. Tab now cycles inside
+      the dialog, Escape closes it, and focus returns to the control that opened it.
+- [x] **Fixed** Moderate's note, escalation and decision flows called `window.prompt`, which
+      Electron does not implement - the actions were dead in the real application while looking
+      fine in a browser preview. They now use a labelled in-app dialog with a required field.
+- [x] **Fixed** Deleting an analysis, report or vault entry had no confirmation in several
+      screens. Every irreversible delete now asks first and names exactly what is removed.
 - [x] **Implemented** Risk badges pair colour with a glyph and a written label
 - [x] **Implemented** Design-token layer: the palette is declared once per theme as custom
       properties and exposed through the Tailwind config as `bg-surface`, `text-ink-3`,
@@ -513,16 +527,21 @@ their private message content.
 
 ## 11b. Licensing
 
-Digital Guardian is **free software**. No paid tier, no trial, no licence key, no account
-requirement and no limit on use.
+Digital Guardian has a **free tier that is complete** and an optional **paid tier** for
+premium tools. There is no trial, no countdown and no limit on free-tier use, and no
+payment is collected anywhere.
 
 - [x] **Implemented** Access is never restricted. `licenseStatus().active` is
       always true and no code path can return false
 - [x] **Tested** The invariant is pinned: ten consecutive calls return
       identical answers, and setting the old `NALOREL_LICENSE_SERVER_URL` or
       `NALOREL_LICENSE_PUBKEY` changes nothing
-- [x] **Implemented** The Licence page states plainly that Digital Guardian is free, with
-      no purchase flow and nothing that could charge anyone
+- [x] **Implemented** The paid tier is a local gate (`tierAllowsPaidFeatures()`)
+      for the premium tools, activated by a coupon code redeemed on the Licence
+      page or by the development-only `DG_PAID_TIER` flag. It is a UX gate, not
+      server-side entitlement enforcement
+- [x] **Implemented** The Licence page states both tiers plainly, lists what the paid
+      tier adds, and offers no purchase flow and nothing that could charge anyone
 - [x] **Removed** The licence server workspace, Stripe checkout, webhook
       verification, Ed25519 entitlement signing and verification, the trial and
       grace clocks, the per-install secret, the payment IPC channels and their

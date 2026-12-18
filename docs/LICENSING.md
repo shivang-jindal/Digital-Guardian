@@ -9,10 +9,9 @@ Digital Guardian has two tiers:
   exposure) is available in full, with no countdown, no lockout, no time limit
   and no limit on how many analyses you run. The free tier is unchanged from
   the original free product.
-- **Paid tier** — an optional tier that adds premium features: leaked password
-  check, photo metadata scrubber, password & passphrase generator, QR code
-  safety checker, encrypted vault, and automation (scheduled scans, batch
-  processing, priority support).
+- **Paid tier** — an optional tier that adds five premium tools: leaked
+  password check, photo metadata scrubber, password & passphrase generator, QR
+  code safety checker and encrypted vault.
 
 There is **no trial period**. No clock counts down on the free tier, and nothing
 expires. Paid features are optional; the free tier never loses functionality

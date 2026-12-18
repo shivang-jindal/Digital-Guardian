@@ -51,10 +51,11 @@ jobs:
           fi
           echo "No credential-shaped strings in the build output."
 
-      # Digital Guardian has no paid tier and no licence server, so there is no signing key to
-      # guard any more. This check remains because a stray private key in a
-      # repository is worth catching regardless of what it was for - and because
-      # the old variables still float around in people's local .env files.
+      # There is no licence server and no signed entitlement any more - the
+      # optional paid tier is a local gate - so there is no signing key to
+      # guard. This check remains because a stray private key in a repository
+      # is worth catching regardless of what it was for - and because the old
+      # variables still float around in people's local .env files.
       - name: Guard against committed credentials
         run: |
           if grep -rPzl --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist \

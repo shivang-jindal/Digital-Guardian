@@ -65,9 +65,11 @@ Digital Guardian runs entirely on the user's machine. There is no licence server
 payment backend and no API of our own.
 
 This was not always true. A licence server existed to hold a payment credential
-and sign paid entitlements, and it has been removed. Digital Guardian is now free
-software with no tier, no trial and no lockout, so there is nothing left for a
-server to do.
+and sign paid entitlements, and it has been removed. The free tier has no trial,
+no countdown and no lockout, so there is nothing left for a server to do. An
+optional paid tier still exists as a local gate for premium tools, activated by a
+coupon code or the development-only `DG_PAID_TIER` flag - see
+`docs/LICENSING.md`. It collects no payment and never restricts the free tier.
 
 The app makes outbound requests to exactly three kinds of place, all of them
 optional and all of them user-facing:
