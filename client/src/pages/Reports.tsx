@@ -103,6 +103,7 @@ export function Reports() {
                 <Button
                   variant="ghost"
                   onClick={async () => {
+                    if (!window.confirm(`Delete the report "${r.title}"? This cannot be undone.`)) return;
                     try {
                       await api.deleteReport(r.id);
                       await load();

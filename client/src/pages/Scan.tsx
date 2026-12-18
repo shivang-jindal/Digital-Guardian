@@ -144,6 +144,14 @@ export function Scan() {
       const picked = await api.selectFile({ accept: ["*"], maxBytes: 0 });
       if (picked.canceled || !picked.path) return;
 
+      if (
+        !window.confirm(
+          `Shred this file?\n\n${picked.path}\n\nIt is overwritten and then deleted. This cannot be undone.`,
+        )
+      ) {
+        return;
+      }
+
       const answer = await api.scanShred(picked.path);
       setNotice(answer.message);
     } catch (err) {

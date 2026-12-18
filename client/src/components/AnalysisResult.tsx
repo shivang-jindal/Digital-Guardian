@@ -112,6 +112,7 @@ export function AnalysisResult({
             <Button
               variant="ghost"
               onClick={async () => {
+                if (!window.confirm("Delete this analysis permanently? This cannot be undone.")) return;
                 try {
                   await api.deleteAnalysis(analysis.id);
                   onDeleted();
