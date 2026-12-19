@@ -21,7 +21,7 @@ import { Button, Card, EmptyState, ErrorBanner, NoticeBanner, PageHeader, ScopeN
 import { SeverityBadge } from "../components/RiskBadge";
 import { api } from "../lib/api";
 import type { PasswordSummary, PasswordDetail } from "@nalorel/shared";
-import { auditPassword, describeCrackTime, type PasswordAudit } from "@nalorel/shared";
+import { auditPassword, describeCrackTime, type PasswordAudit, type VaultAuditSummary } from "@nalorel/shared";
 
 const SCORE_TONE = [
   { bar: "bg-danger", chip: "border-danger-tint-line bg-danger-tint text-danger-tint-ink" },
@@ -57,6 +57,9 @@ export function Passwords() {
   const [form, setForm] = useState({ title: "", site: "", username: "", password: "", notes: "" });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  const [auditing, setAuditing] = useState(false);
+  const [vaultAudit, setVaultAudit] = useState<(VaultAuditSummary & { available: boolean }) | null>(null);
+  const [vaultAuditError, setVaultAuditError] = useState<string | null>(null);
 
   const loadEntries = useCallback(async () => {
     try {
@@ -127,6 +130,22 @@ export function Passwords() {
       setMessage({ text: err instanceof Error ? err.message : "Could not delete that entry.", ok: false });
     } finally {
       setBusy(false);
+    }
+  }
+
+  /**
+   * Reviews the saved entries. The scoring runs in the main process on the
+   * decrypted values; only titles, scores and reuse relationships come back.
+   */
+  async function runVaultAudit() {
+    setAuditing(true);
+    setVaultAuditError(null);
+    try {
+      setVaultAudit(await api.passwordAudit());
+    } catch (err) {
+      setVaultAuditError(err instanceof Error ? err.message : "The saved passwords could not be reviewed.");
+    } finally {
+      setAuditing(false);
     }
   }
 
@@ -383,6 +402,68 @@ export function Passwords() {
             <div className="mt-4 border border-line bg-sunk p-3">
               <p className="text-[12.5px] text-ink-3">Editing “{detail.title}”</p>
               <p className="mt-2 break-all font-mono text-[12px] text-ink">Password: {detail.password}</p>
+            </div>
+          )}
+        </Card>
+
+        <Card>
+          <h2 className="dg-card-title">Review saved passwords</h2>
+          <p className="mt-1 text-[13px] leading-relaxed text-ink-3">
+            Scores every saved entry and finds passwords reused across entries. The check runs in the
+            main process on the decrypted values; this window only receives titles and scores, never a
+            password.
+          </p>
+          <Button className="mt-3" loading={auditing} onClick={() => void runVaultAudit()}>
+            Check saved passwords
+          </Button>
+
+          {vaultAuditError && <ErrorBanner message={vaultAuditError} />}
+
+          {vaultAudit && (
+            <div className="mt-4 space-y-4">
+              <p className="text-[13px] text-ink-3">
+                {vaultAudit.note} Reviewed {vaultAudit.checked} saved{" "}
+                {vaultAudit.checked === 1 ? "entry" : "entries"}.
+              </p>
+
+              <section>
+                <h3 className="text-[13px] font-medium text-ink">
+                  Weak ({vaultAudit.weak.length})
+                </h3>
+                {vaultAudit.weak.length === 0 ? (
+                  <p className="mt-1 text-[12.5px] text-ink-4">No weak entries.</p>
+                ) : (
+                  <ul className="mt-1 divide-y divide-line">
+                    {vaultAudit.weak.map((entry) => (
+                      <li key={entry.id} className="flex flex-wrap items-center gap-2 py-2">
+                        <span className="text-[13px] font-medium">{entry.title}</span>
+                        <span className="dg-badge dg-badge-warn">{entry.label}</span>
+                        {entry.site && <span className="text-[12px] text-ink-4">{entry.site}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section>
+                <h3 className="text-[13px] font-medium text-ink">
+                  Reused ({vaultAudit.reused.length})
+                </h3>
+                {vaultAudit.reused.length === 0 ? (
+                  <p className="mt-1 text-[12.5px] text-ink-4">No password is shared between entries.</p>
+                ) : (
+                  <ul className="mt-1 divide-y divide-line">
+                    {vaultAudit.reused.map((entry) => (
+                      <li key={entry.id} className="py-2">
+                        <span className="text-[13px] font-medium">{entry.title}</span>
+                        <p className="text-[12px] text-ink-4">
+                          shares its password with {entry.reusedWith.join(", ")}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             </div>
           )}
         </Card>

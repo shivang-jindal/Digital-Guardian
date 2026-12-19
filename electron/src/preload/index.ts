@@ -173,6 +173,7 @@ const api: NalorelApi = {
   passwordUpdate: (request) => invoke(IPC.passwordUpdate, request),
   passwordDelete: (request) => invoke(IPC.passwordDelete, request),
   passwordClearAll: () => invoke(IPC.passwordClearAll),
+  passwordAudit: () => invoke(IPC.passwordAudit),
   getAuthConfig: () => invoke(IPC.authConfigGet),
   setAuthConfig: (config) => invoke(IPC.authConfigSet, config),
   clearAuthConfig: () => invoke(IPC.authConfigClear),

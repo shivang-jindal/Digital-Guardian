@@ -11,6 +11,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, unlinkSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 import { safeStorage } from "electron";
+import { auditVaultEntries, type VaultAuditSummary } from "@nalorel/shared";
 import { appDataRoot } from "../paths.js";
 import { logger } from "../logger.js";
 
@@ -146,4 +147,24 @@ export function clearPasswords(): { ok: boolean; message: string } {
   if (existsSync(file)) unlinkSync(file);
   logger.info("password store cleared");
   return { ok: true, message: "All saved passwords were removed from this device." };
+}
+
+/**
+ * Reviews the saved entries in this process. The passwords are decrypted and
+ * scored here and never leave it: the renderer receives titles, scores and
+ * reuse relationships only.
+ */
+export function auditPasswords(): VaultAuditSummary & { available: boolean } {
+  const available = encryptionAvailable();
+  if (!available) {
+    return {
+      available,
+      checked: 0,
+      weak: [],
+      reused: [],
+      note: "This device has no secure storage, so there is nothing to review.",
+    };
+  }
+  logger.info("password vault reviewed");
+  return { available, ...auditVaultEntries(readAll()) };
 }

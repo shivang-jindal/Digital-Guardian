@@ -88,6 +88,7 @@ import type {
   WindowsVpnAvailability,
 } from "./vpn";
 import type { BackupOutcome, RestoreOutcome } from "./backup";
+import type { VaultAuditEntry } from "./password";
 
 /** Canonical channel names. Never interpolate a channel from renderer input. */
 export const IPC = {
@@ -152,6 +153,7 @@ export const IPC = {
   passwordUpdate: "password:update",
   passwordDelete: "password:delete",
   passwordClearAll: "password:clear-all",
+  passwordAudit: "password:audit",
 
   licenseStatus: "license:status",
   redeemCoupon: "license:redeem-coupon",
@@ -1018,6 +1020,8 @@ export interface NalorelApi {
   passwordAdd(request: { title: string; site: string; username: string; password: string; notes: string }): Promise<{ ok: boolean; message: string }>;
   passwordUpdate(request: { id: string; title: string; site: string; username: string; password: string; notes: string }): Promise<{ ok: boolean; message: string }>;
   passwordDelete(request: { id: string }): Promise<{ ok: boolean; message: string }>;
+  /** Audits saved entries in the main process; no password is returned. */
+  passwordAudit(): Promise<{ available: boolean; checked: number; weak: VaultAuditEntry[]; reused: VaultAuditEntry[]; note: string }>;
   passwordClearAll(): Promise<{ ok: boolean; message: string }>;
   /**
    * Read back the stored Firebase configuration. Needed by the SDK exchange step

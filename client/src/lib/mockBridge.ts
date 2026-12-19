@@ -937,6 +937,13 @@ export function createMockBridge(): NalorelApi {
     passwordUpdate: async () => ({ ok: false, message: "Not available in the browser preview." }),
     passwordDelete: async () => ({ ok: false, message: "Not available in the browser preview." }),
     passwordClearAll: async () => ({ ok: false, message: "Not available in the browser preview." }),
+    passwordAudit: async () => ({
+      available: true,
+      checked: 0,
+      weak: [],
+      reused: [],
+      note: "Preview: the password store is not available in the browser.",
+    }),
     getAuthStatus: async () => ({
       configured: true,
       // The preview honours the same gate as the real app: signed out until a

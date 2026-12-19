@@ -843,3 +843,77 @@ function score(raw: string): PasswordAudit {
 export function describeCrackTime(seconds: number): string {
   return formatDuration(seconds);
 }
+
+/* -------------------------------------------------------------------------- */
+/* Vault review                                                               */
+/* -------------------------------------------------------------------------- */
+
+export interface VaultAuditEntry {
+  id: string;
+  title: string;
+  site: string;
+  score: number;
+  label: string;
+  verdict: PasswordAudit["verdict"];
+  /** Titles of the other entries that share this exact password. */
+  reusedWith: string[];
+}
+
+export interface VaultAuditSummary {
+  checked: number;
+  weak: VaultAuditEntry[];
+  reused: VaultAuditEntry[];
+  note: string;
+}
+
+/**
+ * Reviews saved vault entries without ever returning a password.
+ *
+ * The caller hands over the decrypted entries (in the main process), and gets
+ * back only titles, scores and reuse relationships. Weak means score <= 2 -
+ * the same line the auditor's own verdict uses for "improve or replace".
+ */
+export function auditVaultEntries(
+  entries: ReadonlyArray<{ id: string; title: string; site: string; password: string }>,
+): VaultAuditSummary {
+  const audited = entries.map((entry) => {
+    const result = auditPassword(entry.password);
+    return {
+      entry,
+      result,
+      summary: {
+        id: entry.id,
+        title: entry.title,
+        site: entry.site,
+        score: result.score,
+        label: result.label,
+        verdict: result.verdict,
+        reusedWith: [] as string[],
+      } satisfies VaultAuditEntry,
+    };
+  });
+
+  // Reuse is compared on the exact value: two entries with the same password
+  // mean one breach opens both accounts. The password itself is never copied
+  // into the result.
+  for (const candidate of audited) {
+    for (const otherEntry of audited) {
+      if (otherEntry.entry.id !== candidate.entry.id && otherEntry.entry.password === candidate.entry.password) {
+        candidate.summary.reusedWith.push(otherEntry.entry.title);
+      }
+    }
+  }
+
+  const weak = audited.filter((item) => item.summary.score <= 2).map((item) => item.summary);
+  const reused = audited.filter((item) => item.summary.reusedWith.length > 0).map((item) => item.summary);
+
+  return {
+    checked: audited.length,
+    weak,
+    reused,
+    note:
+      audited.length === 0
+        ? "There are no saved passwords to review yet."
+        : "Scores come from the same local auditor as the password check. Reuse means two entries share the exact same password. Nothing here was sent anywhere, and no password is included in the result.",
+  };
+}

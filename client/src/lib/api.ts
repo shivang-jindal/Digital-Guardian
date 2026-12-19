@@ -324,6 +324,7 @@ export const api = {
     call((a) => a.passwordUpdate(request)),
   passwordDelete: (request: { id: string }) => call((a) => a.passwordDelete(request)),
   passwordClearAll: () => call((a) => a.passwordClearAll()),
+  passwordAudit: () => call((a) => a.passwordAudit()),
   getAuthConfig: () => call((a) => a.getAuthConfig()),
   setAuthConfig: (config: FirebaseConfig) => call((a) => a.setAuthConfig(config)),
   clearAuthConfig: () => call((a) => a.clearAuthConfig()),

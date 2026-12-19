@@ -93,7 +93,7 @@ import {
 } from "./security/systemProtection.js";
 import { localAuthStatus, setupLocalAuth, unlockLocal, clearLocalAuth } from "./security/localAuth.js";
 import {
-  listPasswords, getPassword, addPassword, updatePassword, deletePassword, clearPasswords,
+  listPasswords, getPassword, addPassword, updatePassword, deletePassword, clearPasswords, auditPasswords,
 } from "./security/passwordManager.js";
 import { getOurScanStatus, getOurEngineStats, startOurScan, cancelOurScan } from "./ourav/engine.js";
 import {
@@ -1551,6 +1551,8 @@ export function registerIpcHandlers(): void {
     }),
   );
   register(IPC.passwordClearAll, handle(async () => clearPasswords()));
+  // Runs on decrypted entries inside this process; the result carries no password.
+  register(IPC.passwordAudit, handle(async () => auditPasswords()));
 
   register(
     IPC.authConfigGet,
