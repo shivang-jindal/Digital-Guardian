@@ -13,7 +13,7 @@ Legend: **Implemented** = the workflow and its backend behaviour exist.
 | Command | Result |
 |---|---|
 | `npm run typecheck` | Pass across shared, Electron and client workspaces. |
-| `npm test` | **729 passed, 0 failed**, across 42 files. Includes the scan-cancellation and false-positive suppression checks. |
+| `npm test` | **737 passed, 0 failed**, across 44 files. Includes the scan-cancellation and false-positive suppression checks. |
 | `npm run build` | Pass for Electron main, preload and renderer. Screen components load on demand. No production source maps are produced. |
 
 The detailed per-suite breakdown below is from an earlier run and is kept as
@@ -32,7 +32,7 @@ failure limits.
 ## Historical verification (27 October 2026)
 
 The detailed test breakdown below is from the older 546-test run. It is retained
-as historical context; the current result is the 729-test run above.
+as historical context; the current result is the 737-test run above.
 
 Re-run on 27 October 2026:
 
@@ -307,6 +307,10 @@ the sign-in gate like every other data-bearing screen.
 - [x] **Stated limitation** It estimates guessability from shape. It cannot see reuse,
       breach history, or someone watching the user type — which is how accounts are
       actually taken
+- [x] **Implemented** A vault review channel (`password:audit`): saved entries are
+      decrypted and scored inside the main process, and only titles, scores and reuse
+      relationships come back. A password never crosses the IPC boundary. The
+      Passwords page lists weak (score ≤ 2) and reused entries by title
 
 ### Media inspection
 

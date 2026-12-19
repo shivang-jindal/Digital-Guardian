@@ -180,7 +180,9 @@ analysing something that arrived from outside.
 decoding) with two crack-time estimates. It runs in the window: there is no IPC
 channel for it, so the password never reaches the rest of the application. The
 same page holds a local password manager whose entries are encrypted with the
-OS credential store.
+OS credential store. A vault review scores the saved entries and lists weak or
+reused passwords by title; the values are decrypted and scored in the main
+process and never returned to the window.
 
 **Media** - file inspection. It reads what a file *is* from its bytes: magic-byte
 type versus extension, EXIF and GPS metadata, PNG text chunks, data past the
