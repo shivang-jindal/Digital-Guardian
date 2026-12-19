@@ -176,19 +176,36 @@ export function scanPatterns(text: string, patterns: readonly RegExp[], id: stri
 }
 
 /**
- * Whole-word (substring) term scan. Returns raw hits; wrap with `scanResult`
- * when the `PatternScanResult` shape is wanted.
+ * Whole-word term scan: a term only matches when the characters on both sides
+ * are not word characters, so "diet" is not "die" and "skilled" is not "kill".
+ * Returns raw hits; wrap with `scanResult` when the `PatternScanResult` shape
+ * is wanted.
  */
 export function scanTerms(text: string, terms: readonly string[], id: string): TextHit[] {
   const hits: TextHit[] = [];
   const lower = text.toLowerCase();
   for (const term of terms) {
-    const index = lower.indexOf(term);
+    const index = indexOfWholeTerm(lower, term.toLowerCase());
     if (index >= 0) {
       hits.push({ id, match: truncate(term), index });
     }
   }
   return hits;
+}
+
+/** First index of `term` in `haystack` that is bounded by non-word characters. */
+function indexOfWholeTerm(haystack: string, term: string): number {
+  if (term.length === 0) return -1;
+  let from = 0;
+  for (;;) {
+    const index = haystack.indexOf(term, from);
+    if (index === -1) return -1;
+    const before = index === 0 ? "" : haystack[index - 1]!;
+    const after = haystack[index + term.length] ?? "";
+    const bounded = (char: string) => char === "" || !/[a-z0-9_]/.test(char);
+    if (bounded(before) && bounded(after)) return index;
+    from = index + 1;
+  }
 }
 
 export function mergeScans(...results: PatternScanResult[]): PatternScanResult {
