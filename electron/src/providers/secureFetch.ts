@@ -28,6 +28,7 @@
 import dns from "node:dns";
 import http from "node:http";
 import https from "node:https";
+import { isIP } from "node:net";
 import type { SecureFetchResult } from "@nalorel/shared";
 import { logger } from "../lib/logger.js";
 import { BLOCKED_HOSTNAMES, classifyIp, isPortAllowed } from "./ipGuard.js";
@@ -153,6 +154,19 @@ export function validateTarget(rawUrl: string): { url: URL | null; reason?: stri
   for (const pattern of BLOCKED_HOST_PATTERNS) {
     if (pattern.test(host)) {
       return { url: null, reason: `That link points to ${pattern.reason}, which cannot be checked.` };
+    }
+  }
+
+  // Node never invokes the custom DNS `lookup` for an IP literal, so the
+  // connect-time guard in `guardedLookup` cannot see these: classify them here.
+  const literal = host.replace(/^\[|\]$/g, "");
+  if (isIP(literal) !== 0) {
+    const verdict = classifyIp(literal);
+    if (!verdict.safe) {
+      return {
+        url: null,
+        reason: `That address is not permitted (${verdict.reason ?? "internal address"}).`,
+      };
     }
   }
 

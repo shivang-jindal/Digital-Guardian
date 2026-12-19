@@ -164,6 +164,23 @@ describe("validateTarget", () => {
     }
   });
 
+  it("rejects literal loopback, private and mapped addresses before any DNS lookup", () => {
+    // Node never calls the custom `lookup` for an IP literal, so the address
+    // guard cannot cover these: validateTarget must classify them itself.
+    for (const target of [
+      "http://127.0.0.1/",
+      "http://127.0.0.1:80/admin",
+      "http://10.0.0.5/",
+      "http://192.168.1.1/",
+      "http://[::1]/",
+      "http://[fd00::1]/",
+      "http://[::ffff:127.0.0.1]/",
+      "http://169.254.169.254/",
+    ]) {
+      expect(validateTarget(target).url, target).toBeNull();
+    }
+  });
+
   it("rejects internal service ports", () => {
     expect(validateTarget("http://example.com:22/").url).toBeNull();
     expect(validateTarget("http://example.com:6379/").url).toBeNull();
