@@ -45,16 +45,35 @@ function encryptionAvailable(): boolean {
   try { return safeStorage.isEncryptionAvailable(); } catch { return false; }
 }
 
-function readAll(): StoredEntry[] {
+interface StoreRead {
+  entries: StoredEntry[];
+  /**
+   * False when a file exists but could not be decrypted or parsed. Callers that
+   * write must refuse in that case: "could not read" is not "empty", and treating
+   * it as empty would overwrite every saved password on the next add.
+   */
+  readable: boolean;
+}
+
+function readStore(): StoreRead {
   const file = storePath();
-  if (!existsSync(file) || !encryptionAvailable()) return [];
+  if (!existsSync(file)) return { entries: [], readable: true };
+  if (!encryptionAvailable()) return { entries: [], readable: false };
   try {
     const parsed = JSON.parse(safeStorage.decryptString(readFileSync(file))) as unknown;
-    return Array.isArray(parsed) ? (parsed as StoredEntry[]) : [];
+    if (!Array.isArray(parsed)) {
+      logger.warn("password store has an unexpected shape");
+      return { entries: [], readable: false };
+    }
+    return { entries: parsed as StoredEntry[], readable: true };
   } catch {
     logger.warn("password store could not be decrypted");
-    return [];
+    return { entries: [], readable: false };
   }
+}
+
+function readAll(): StoredEntry[] {
+  return readStore().entries;
 }
 
 function writeAll(entries: StoredEntry[]): void {
@@ -69,15 +88,18 @@ function clean(value: unknown, max: number): string {
 
 export function listPasswords(): { available: boolean; entries: PasswordSummary[]; note: string } {
   const available = encryptionAvailable();
-  const entries = readAll().map(({ id, title, site, username, createdAt, updatedAt }) => ({
+  const store = readStore();
+  const entries = store.entries.map(({ id, title, site, username, createdAt, updatedAt }) => ({
     id, title, site, username, createdAt, updatedAt,
   }));
   return {
     available,
     entries,
-    note: available
-      ? "Passwords stay on this device, protected by your device's secure storage."
-      : "This device has no secure storage, so the password manager is unavailable. Nothing will be stored in plaintext.",
+    note: !available
+      ? "This device has no secure storage, so the password manager is unavailable. Nothing will be stored in plaintext."
+      : !store.readable
+        ? "The saved passwords could not be read on this device. Nothing was changed or deleted; reopening the app usually fixes it."
+        : "Passwords stay on this device, protected by your device's secure storage.",
   };
 }
 
@@ -91,6 +113,15 @@ export function addPassword(input: {
   title: string; site: string; username: string; password: string; notes: string;
 }): { ok: boolean; message: string; id?: string } {
   if (!encryptionAvailable()) return { ok: false, message: "Secure storage is unavailable; nothing was saved." };
+  const store = readStore();
+  if (!store.readable) {
+    return {
+      ok: false,
+      message:
+        "The saved passwords could not be read on this device, so nothing was written. " +
+        "The existing file is left untouched - a store that cannot be read is never overwritten.",
+    };
+  }
   const title = clean(input.title, 120);
   const password = typeof input.password === "string" ? input.password.slice(0, 1000) : "";
   if (!title || !password) return { ok: false, message: "A title and password are required." };
@@ -105,7 +136,7 @@ export function addPassword(input: {
     createdAt: now,
     updatedAt: now,
   };
-  writeAll([entry, ...readAll()]);
+  writeAll([entry, ...store.entries]);
   logger.info("password entry added");
   return { ok: true, message: "Saved locally.", id: entry.id };
 }

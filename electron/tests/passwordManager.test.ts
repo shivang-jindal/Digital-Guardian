@@ -3,7 +3,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setAppDataRoot } from "../src/main/paths.js";
@@ -61,6 +61,19 @@ describe("local password manager", () => {
     expect(listPasswords().available).toBe(false);
     expect(addPassword({ title: "x", site: "", username: "", password: "secret", notes: "" }).ok).toBe(false);
     expect(getPassword("anything").ok).toBe(false);
+  });
+
+  it("never overwrites a store it could not read", () => {
+    // A keychain reset or a damaged file makes decryption fail. Reading that as
+    // "empty" and then writing would destroy every saved password on the next add.
+    const file = join(root, "password-manager.bin");
+    writeFileSync(file, "not a readable store");
+
+    const added = addPassword({ title: "New", site: "", username: "", password: "secret", notes: "" });
+
+    expect(added.ok).toBe(false);
+    expect(added.message).toMatch(/could not be read/i);
+    expect(readFileSync(file, "utf8")).toBe("not a readable store");
   });
 
   it("clears every entry", () => {
