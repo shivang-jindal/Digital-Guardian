@@ -86,7 +86,7 @@ Outputs a multi-resolution `icon.ico` plus PNGs for macOS and Linux.
 ```bash
 npm install
 npm run dev        # Electron + Vite together
-npm test           # 737 tests across 44 files
+npm test           # 741 tests across 44 files
 npm run typecheck
 npm run build
 ```

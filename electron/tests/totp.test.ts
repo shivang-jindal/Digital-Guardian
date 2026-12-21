@@ -18,6 +18,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -30,6 +31,7 @@ import {
   listAccounts,
   parseOtpauthUri,
   removeAccount,
+  renameAccount,
   storeStatus,
 } from "../src/main/security/totp.js";
 import { setAppDataRoot } from "../src/main/paths.js";
@@ -224,6 +226,41 @@ describe("the stored account", () => {
     expect(storeStatus().count).toBe(0);
     expect(() => codeFor(saved.id)).toThrow(/no longer stored/i);
     expect(() => removeAccount(saved.id)).toThrow(/no longer stored/i);
+  });
+
+  it("renames an account without touching its secret or code parameters", () => {
+    const saved = addAccount({
+      label: "Old name",
+      secret: "otpauth://totp/Example:alice?secret=JBSWY3DPEHPK3PXP&digits=8&period=60",
+    });
+
+    const renamed = renameAccount({ id: saved.id, label: "  New name  ", issuer: "Acme" });
+
+    expect(renamed).toMatchObject({ id: saved.id, label: "New name", issuer: "Acme" });
+    // Same secret-free shape as the list: nothing here could hold a key.
+    expect(Object.keys(renamed).sort()).toEqual(["createdAt", "id", "issuer", "label"]);
+    expect(listAccounts()[0]).toMatchObject({ label: "New name", issuer: "Acme" });
+
+    // The enrollment parameters still come from the stored account.
+    const code = codeFor(saved.id);
+    expect(code.digits).toBe(8);
+    expect(code.periodSeconds).toBe(60);
+  });
+
+  it("keeps the issuer when it is omitted and clears it when null", () => {
+    const saved = addAccount({ label: "Bank", secret: "JBSWY3DPEHPK3PXP", issuer: "Acme" });
+
+    expect(renameAccount({ id: saved.id, label: "Bank 2" }).issuer).toBe("Acme");
+    expect(renameAccount({ id: saved.id, label: "Bank 3", issuer: null }).issuer).toBeNull();
+    expect(renameAccount({ id: saved.id, label: "Bank 4", issuer: "   " }).issuer).toBeNull();
+  });
+
+  it("refuses an empty name or an unknown account, changing nothing", () => {
+    const saved = addAccount({ label: "Bank", secret: "JBSWY3DPEHPK3PXP" });
+
+    expect(() => renameAccount({ id: saved.id, label: "   " })).toThrow(/name/i);
+    expect(() => renameAccount({ id: randomUUID(), label: "x" })).toThrow(/no longer stored/i);
+    expect(listAccounts()[0]?.label).toBe("Bank");
   });
 
   it("refuses to store anything when the OS offers no encryption", () => {

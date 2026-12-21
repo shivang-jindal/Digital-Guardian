@@ -314,6 +314,7 @@ export const IPC = {
   totpList: "totp:list",
   totpCode: "totp:code",
   totpRemove: "totp:remove",
+  totpRename: "totp:rename",
 
   // --- Network exposure ----------------------------------------------------
   // What this machine is listening on. Uses the platform's own tooling; says
@@ -500,6 +501,20 @@ export const addTotpSchema = z.object({
   periodSeconds: z.number().int().min(15).max(120).optional(),
 });
 export type AddTotpRequest = z.infer<typeof addTotpSchema>;
+
+/**
+ * Rename a saved account.
+ *
+ * Only the label and the issuer change. The secret, digits and period are not
+ * part of the request, so a rename can never alter how codes are generated.
+ */
+export const renameTotpSchema = z.object({
+  id: z.string().uuid("Invalid identifier."),
+  label: z.string().trim().min(1, "Give the account a name you will recognise.").max(64),
+  /** `null` or an empty string removes the issuer. Omitted keeps it. */
+  issuer: z.string().trim().max(64).nullable().optional(),
+});
+export type RenameTotpRequest = z.infer<typeof renameTotpSchema>;
 
 // --- Paid feature request schemas ------------------------------------------
 // All are validated in the main process before any work is done.
@@ -1079,6 +1094,8 @@ export interface NalorelApi {
   /** The code that is valid right now, plus how long it stays valid. */
   getCurrentTotpCode(id: string): Promise<TotpCode>;
   removeTotpAccount(id: string): Promise<{ ok: true }>;
+  /** Correct an account's label or issuer. The secret is untouched. */
+  renameTotpAccount(request: RenameTotpRequest): Promise<AuthenticatorEntry>;
 
   // --- Network exposure -------------------------------------------------------
   /** What this machine is listening on, and what that means. */

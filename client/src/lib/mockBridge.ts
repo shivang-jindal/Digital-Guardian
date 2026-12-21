@@ -1031,6 +1031,9 @@ export function createMockBridge(): NalorelApi {
       throw { __error: true, code: "preview_only", message: "This is a browser preview." };
     },
     removeTotpAccount: async () => ({ ok: true as const }),
+    renameTotpAccount: async () => {
+      throw { __error: true, code: "preview_only", message: "This is a browser preview." };
+    },
     checkNetworkExposure: async () => ({
       platform: "browser",
       available: false,

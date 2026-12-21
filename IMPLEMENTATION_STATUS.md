@@ -13,7 +13,7 @@ Legend: **Implemented** = the workflow and its backend behaviour exist.
 | Command | Result |
 |---|---|
 | `npm run typecheck` | Pass across shared, Electron and client workspaces. |
-| `npm test` | **737 passed, 0 failed**, across 44 files. Includes the scan-cancellation and false-positive suppression checks. |
+| `npm test` | **741 passed, 0 failed**, across 44 files. Includes the scan-cancellation, false-positive suppression and password-store safety checks. |
 | `npm run build` | Pass for Electron main, preload and renderer. Screen components load on demand. No production source maps are produced. |
 
 The detailed per-suite breakdown below is from an earlier run and is kept as
@@ -32,7 +32,7 @@ failure limits.
 ## Historical verification (27 October 2026)
 
 The detailed test breakdown below is from the older 546-test run. It is retained
-as historical context; the current result is the 737-test run above.
+as historical context; the current result is the 741-test run above.
 
 Re-run on 27 October 2026:
 
@@ -344,8 +344,11 @@ the sign-in gate like every other data-bearing screen.
       guarantee is structural rather than a filter someone can forget
 - [x] **Implemented** Refuses to store anything when the OS reports no encryption — no
       plaintext fallback, and the screen says why instead of pretending to work
-- [x] **Tested** 19 tests, including the RFC 6238 Appendix B vectors and an assertion
+- [x] **Tested** 22 tests, including the RFC 6238 Appendix B vectors and an assertion
       that the serialised list and code contain no trace of the secret
+- [x] **Implemented** Renaming a saved account's label and issuer. The request carries
+      no secret and the answer is the same secret-free entry shape as the list; digits
+      and period are untouched, so codes keep matching the service
 - [x] **Stated limitation** Removing an account here does not switch two-step sign-in off
       at the service, and these are codes rather than backups
 

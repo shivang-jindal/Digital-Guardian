@@ -27,6 +27,7 @@ export type AuditEvent =
   | "media.inspected"
   | "totp.added"
   | "totp.removed"
+  | "totp.renamed"
   | "external.ai.enabled"
   | "external.fetch.enabled"
   | "data.backup.created"

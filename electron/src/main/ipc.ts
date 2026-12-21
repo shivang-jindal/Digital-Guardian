@@ -22,6 +22,7 @@ import {
   idSchema,
   listActivitySchema,
   addTotpSchema,
+  renameTotpSchema,
   listAnalysesSchema,
   saveReportSchema,
   setCredentialSchema,
@@ -238,6 +239,7 @@ import {
   codeFor as totpCodeFor,
   listAccounts as listTotpAccounts,
   removeAccount as removeTotpAccount,
+  renameAccount as renameTotpAccount,
   storeStatus as totpStoreStatus,
 } from "./security/totp.js";
 import { checkLeakedPassword } from "./paid/leakedPassword.js";
@@ -1828,6 +1830,18 @@ export function registerIpcHandlers(): void {
       removeTotpAccount(id);
       recordAudit(db, "totp.removed", { type: "authenticator", id });
       return { ok: true as const };
+    }),
+  );
+
+  // Renames an account. The request carries no secret and the answer is the
+  // same secret-free entry shape as the list.
+  register(
+    IPC.totpRename,
+    handle((db, payload: unknown) => {
+      const request = parse(renameTotpSchema, payload);
+      const entry = renameTotpAccount(request);
+      recordAudit(db, "totp.renamed", { type: "authenticator", id: entry.id });
+      return entry;
     }),
   );
 

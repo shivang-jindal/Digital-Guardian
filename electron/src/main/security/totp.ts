@@ -362,6 +362,47 @@ export function codeFor(id: string): TotpCode {
   };
 }
 
+/**
+ * Rename a stored account.
+ *
+ * Only the label and issuer change: the secret, digits and period are left
+ * exactly as enrolled, so the codes keep matching the service. The returned
+ * value is the same secret-free shape as `listAccounts` - there is nothing
+ * here that could return the key.
+ */
+export function renameAccount(request: {
+  id: string;
+  label: string;
+  issuer?: string | null;
+}): AuthenticatorEntry {
+  const label = request.label.trim().slice(0, 64);
+  if (!label) {
+    throw new AppError("bad_request", "Give the account a name you will recognise.");
+  }
+
+  const current = load();
+  const account = current.accounts.find((a) => a.id === request.id);
+  if (!account) {
+    throw new AppError("not_found", "That account is no longer stored here.");
+  }
+
+  // Omitted keeps the issuer; null or blank removes it.
+  const issuer =
+    request.issuer === undefined
+      ? account.issuer
+      : request.issuer === null || request.issuer.trim() === ""
+        ? null
+        : request.issuer.trim().slice(0, 64);
+
+  const next = {
+    accounts: current.accounts.map((a) => (a.id === account.id ? { ...a, label, issuer } : a)),
+  };
+  persist(next);
+  logger.info("authenticator account renamed", { label, issuer });
+
+  return { id: account.id, label, issuer, createdAt: account.createdAt };
+}
+
 export function removeAccount(id: string): void {
   const current = load();
   const next = { accounts: current.accounts.filter((a) => a.id !== id) };

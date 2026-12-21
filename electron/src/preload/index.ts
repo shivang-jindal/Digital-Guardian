@@ -194,6 +194,7 @@ const api: NalorelApi = {
   listTotpAccounts: () => invoke(IPC.totpList),
   getCurrentTotpCode: (id) => invoke(IPC.totpCode, { id }),
   removeTotpAccount: (id) => invoke(IPC.totpRemove, { id }),
+  renameTotpAccount: (request) => invoke(IPC.totpRename, request),
 
   checkNetworkExposure: () => invoke(IPC.networkExposure),
 

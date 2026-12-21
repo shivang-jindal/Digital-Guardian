@@ -132,6 +132,7 @@ describe("policy - which channels need a session", () => {
       IPC.totpList,
       IPC.totpCode,
       IPC.totpRemove,
+      IPC.totpRename,
       IPC.networkExposure,
       // Redeeming a coupon activates an entitlement and changes state, so it is
       // not a bootstrap channel - sign in first, like every other feature.

@@ -47,6 +47,14 @@ export function Authenticator() {
   const [addError, setAddError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
+  // Inline rename. Only the label and issuer are editable: the key, digit
+  // count and period belong to the enrollment, not to this form.
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameLabel, setRenameLabel] = useState("");
+  const [renameIssuer, setRenameIssuer] = useState("");
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState(false);
+
   const codesRef = useRef(codes);
   codesRef.current = codes;
 
@@ -152,6 +160,33 @@ export function Authenticator() {
     }
   };
 
+  const beginRename = (account: AuthenticatorEntry) => {
+    setRenamingId(account.id);
+    setRenameLabel(account.label);
+    setRenameIssuer(account.issuer ?? "");
+    setRenameError(null);
+    setNotice(null);
+  };
+
+  const saveRename = async (account: AuthenticatorEntry) => {
+    setRenaming(true);
+    setRenameError(null);
+    try {
+      await api.renameTotpAccount({
+        id: account.id,
+        label: renameLabel.trim(),
+        issuer: renameIssuer.trim() === "" ? null : renameIssuer.trim(),
+      });
+      setRenamingId(null);
+      setNotice("Account renamed. Its key and code settings are unchanged.");
+      await refresh();
+    } catch (err) {
+      setRenameError(err instanceof Error ? err.message : "That account could not be renamed.");
+    } finally {
+      setRenaming(false);
+    }
+  };
+
   return (
     <>
       <PageHeader
@@ -211,11 +246,55 @@ export function Authenticator() {
                   return (
                     <li key={account.id} className="flex flex-wrap items-center gap-4 py-3.5">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13.5px] font-medium text-ink">{account.label}</p>
-                        <p className="text-[12px] text-ink-4">
-                          {account.issuer ?? "No issuer"}
-                          {row ? ` · refreshes in ${seconds}s` : " · code unavailable"}
-                        </p>
+                        {renamingId === account.id ? (
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap gap-2">
+                              <input
+                                className="dg-input min-w-0 flex-1"
+                                aria-label="Account name"
+                                value={renameLabel}
+                                onChange={(e) => setRenameLabel(e.target.value)}
+                                maxLength={64}
+                                placeholder="Account name"
+                              />
+                              <input
+                                className="dg-input min-w-0 flex-1"
+                                aria-label="Issuer (optional)"
+                                value={renameIssuer}
+                                onChange={(e) => setRenameIssuer(e.target.value)}
+                                maxLength={64}
+                                placeholder="Issuer (optional)"
+                              />
+                            </div>
+                            {renameError && (
+                              <p role="alert" className="text-[12px] text-danger">
+                                {renameError}
+                              </p>
+                            )}
+                            <div className="flex gap-2">
+                              <Button variant="secondary" onClick={() => setRenamingId(null)}>
+                                Cancel
+                              </Button>
+                              <Button
+                                onClick={() => void saveRename(account)}
+                                loading={renaming}
+                                disabled={renameLabel.trim() === ""}
+                              >
+                                Save name
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <p className="truncate text-[13.5px] font-medium text-ink">
+                              {account.label}
+                            </p>
+                            <p className="text-[12px] text-ink-4">
+                              {account.issuer ?? "No issuer"}
+                              {row ? ` · refreshes in ${seconds}s` : " · code unavailable"}
+                            </p>
+                          </>
+                        )}
                       </div>
 
                       <span
@@ -241,6 +320,11 @@ export function Authenticator() {
                         />
                       </span>
 
+                      {renamingId !== account.id && (
+                        <Button variant="secondary" onClick={() => beginRename(account)}>
+                          Edit name
+                        </Button>
+                      )}
                       <Button variant="danger" onClick={() => void remove(account)}>
                         Remove
                       </Button>

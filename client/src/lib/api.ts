@@ -351,6 +351,8 @@ export const api = {
   listTotpAccounts: () => call((a) => a.listTotpAccounts()),
   getCurrentTotpCode: (id: string) => call((a) => a.getCurrentTotpCode(id)),
   removeTotpAccount: (id: string) => call((a) => a.removeTotpAccount(id)),
+  renameTotpAccount: (request: { id: string; label: string; issuer?: string | null }) =>
+    call((a) => a.renameTotpAccount(request)),
 
   checkNetworkExposure: () => call((a) => a.checkNetworkExposure()),
 
